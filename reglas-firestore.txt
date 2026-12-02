@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CAMBIA: escribe aquí los correos de Google que pueden administrar
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'correo1@gmail.com',
+          'correo2@gmail.com'
+        ];
+    }
+
+    match /testimonios/{id} {
+      // Cualquiera ve solo los aprobados; los administradores ven todo
+      allow read: if resource.data.aprobado == true || esAdmin();
+
+      // Cualquiera puede enviar un testimonio nuevo, siempre "pendiente",
+      // solo con texto (2 a 300 caracteres) y la fecha del servidor
+      allow create: if request.resource.data.keys().hasOnly(['texto', 'aprobado', 'creado'])
+        && request.resource.data.aprobado == false
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() >= 2
+        && request.resource.data.texto.size() <= 300
+        && request.resource.data.creado == request.time;
+
+      // Solo los administradores aprueban, quitan o eliminan
+      allow update, delete: if esAdmin();
+    }
+  }
+}

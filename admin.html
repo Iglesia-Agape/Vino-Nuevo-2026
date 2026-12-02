@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administrar testimonios · Vino Nuevo 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+:root{--morado:#431d61;--morado-2:#5d2f82;--lila:#f0b9fc;--rosa:#fdbdbd;--crema:#fff3e8;--blanco:#fffaf6;--magenta:#a13fc2}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--crema);color:var(--morado);line-height:1.55}
+header{background:var(--morado);color:var(--crema);padding:1rem 0}
+.wrap{width:min(860px,100% - 2rem);margin-inline:auto}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+h1{margin:0;font-family:'Playfair Display',serif;font-style:italic;font-weight:800;font-size:1.4rem}
+h2{font-size:1.25rem;margin:2rem 0 .8rem;display:flex;align-items:center;gap:.6rem}
+.badge{background:var(--lila);border-radius:999px;padding:.1rem .7rem;font-size:.9rem}
+main{padding:1.5rem 0 4rem}
+.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:.55rem 1.2rem;border:2px solid var(--morado);background:var(--morado);color:#fff}
+.btn.lila{background:var(--lila);color:var(--morado);border-color:var(--lila)}
+.btn.borde{background:transparent;color:var(--morado)}
+.btn.peligro{background:transparent;color:#9b1c3b;border-color:#9b1c3b}
+header .btn{background:transparent;border-color:var(--crema);color:var(--crema)}
+.btn:focus-visible{outline:3px solid var(--magenta);outline-offset:3px}
+.caja{background:var(--blanco);border-radius:20px;padding:1.6rem;box-shadow:0 10px 26px rgba(67,29,97,.12);text-align:center;margin-top:2rem}
+.item{background:var(--blanco);border-radius:18px;padding:1.1rem 1.3rem;margin-bottom:.9rem;box-shadow:0 5px 14px rgba(67,29,97,.1)}
+.item p{margin:0 0 .8rem;white-space:pre-line;overflow-wrap:anywhere}
+.item .pie{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.item small{margin-right:auto;opacity:.75}
+.error{color:#9b1c3b;font-weight:600}
+.vacio{opacity:.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Administrar testimonios</h1>
+    <div id="sesion" hidden><span id="correo" style="margin-right:.8rem;font-size:.9rem"></span><button class="btn" id="salir">Cerrar sesión</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="caja" id="login">
+    <p>Entra con la cuenta de Google autorizada para aprobar o eliminar testimonios.</p>
+    <button class="btn" id="entrar">Iniciar sesión con Google</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </div>
+
+  <div id="panel" hidden>
+    <p class="error" id="panel-error" role="alert"></p>
+    <h2>Pendientes de aprobación <span class="badge" id="n-pend">0</span></h2>
+    <div id="pendientes"></div>
+    <h2>Publicados <span class="badge" id="n-pub">0</span></h2>
+    <div id="publicados"></div>
+  </div>
+</main>
+
+<script src="firebase-config.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.addEventListener('load',function(){
+  var $=function(id){return document.getElementById(id)};
+  var cfg=window.FIREBASE_CONFIG;
+  if(!(cfg && cfg.apiKey && cfg.projectId && String(cfg.apiKey).indexOf('PEGA')!==0 && window.firebase)){
+    $('login-error').textContent='Falta configurar Firebase en firebase-config.js (ver GUIA-TESTIMONIOS.md).';
+    $('entrar').disabled=true; return;
+  }
+  firebase.initializeApp(cfg);
+  var auth=firebase.auth(), col=firebase.firestore().collection('testimonios');
+
+  $('entrar').onclick=function(){
+    $('login-error').textContent='';
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){
+      $('login-error').textContent='No se pudo iniciar sesión. '+(e && e.code==='auth/unauthorized-domain'?'Este dominio no está autorizado en Firebase (ver guía, paso 4).':'');
+    });
+  };
+  $('salir').onclick=function(){auth.signOut();};
+
+  auth.onAuthStateChanged(function(u){
+    $('login').hidden=!!u; $('panel').hidden=!u; $('sesion').hidden=!u;
+    if(u){$('correo').textContent=u.email;cargar();}
+  });
+
+  function fmt(d){return d?d.toLocaleString('es-HN',{dateStyle:'medium',timeStyle:'short'}):'';}
+  function boton(txt,cls,fn){var b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.onclick=fn;return b;}
+
+  function tarjeta(it,pub){
+    var d=document.createElement('div'),p=document.createElement('p'),pie=document.createElement('div'),s=document.createElement('small');
+    d.className='item'; p.textContent=it.texto; pie.className='pie'; s.textContent=fmt(it.fecha);
+    pie.appendChild(s);
+    if(!pub) pie.appendChild(boton('✓ Aprobar','',function(){cambiar(it.id,true);}));
+    else pie.appendChild(boton('Quitar de la página','borde',function(){cambiar(it.id,false);}));
+    pie.appendChild(boton('Eliminar','peligro',function(){
+      if(confirm('¿Eliminar este testimonio definitivamente?')) col.doc(it.id).delete().then(cargar).catch(fallo);
+    }));
+    d.appendChild(p); d.appendChild(pie); return d;
+  }
+  function fallo(e){
+    $('panel-error').textContent=(e && e.code==='permission-denied')
+      ?'Esta cuenta no tiene permiso de administración. Cierra sesión y entra con la cuenta autorizada.'
+      :'Ocurrió un error. Inténtalo de nuevo.';
+  }
+  function cambiar(id,v){col.doc(id).update({aprobado:v}).then(cargar).catch(fallo);}
+
+  function cargar(){
+    $('panel-error').textContent='';
+    col.get().then(function(snap){
+      var pend=[],pub=[];
+      snap.forEach(function(doc){
+        var x=doc.data(),it={id:doc.id,texto:x.texto,fecha:(x.creado&&x.creado.toDate)?x.creado.toDate():null};
+        (x.aprobado?pub:pend).push(it);
+      });
+      var ord=function(a,b){return (b.fecha?b.fecha.getTime():0)-(a.fecha?a.fecha.getTime():0)};
+      pend.sort(ord);pub.sort(ord);
+      $('n-pend').textContent=pend.length;$('n-pub').textContent=pub.length;
+      var A=$('pendientes'),B=$('publicados');A.innerHTML='';B.innerHTML='';
+      if(!pend.length)A.innerHTML='<p class="vacio">No hay testimonios pendientes.</p>';
+      if(!pub.length)B.innerHTML='<p class="vacio">Aún no hay testimonios publicados.</p>';
+      pend.forEach(function(it){A.appendChild(tarjeta(it,false));});
+      pub.forEach(function(it){B.appendChild(tarjeta(it,true));});
+    }).catch(fallo);
+  }
+});
+</script>
+</body>
+</html>
