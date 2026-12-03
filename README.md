@@ -1,4 +1,4 @@
-# Vino Nuevo 2026 · Conferencia de mujeres.
+# Vino Nuevo 2026 · Conferencia de mujeres..
 
 Página del evento (5 de diciembre de 2026), publicada con GitHub Pages.
 
