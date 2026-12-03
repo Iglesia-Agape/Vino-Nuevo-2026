@@ -2,10 +2,10 @@
 // Pega aquí los datos que te da Firebase (ver GUIA-TESTIMONIOS.md, paso 5).
 // Estos datos NO son secretos: la seguridad está en las reglas de Firestore.
 window.FIREBASE_CONFIG = {
-  apiKey: "PEGA_AQUI",
-  authDomain: "PEGA_AQUI",
-  projectId: "PEGA_AQUI",
-  storageBucket: "PEGA_AQUI",
-  messagingSenderId: "PEGA_AQUI",
-  appId: "PEGA_AQUI"
+  apiKey: "AIzaSyAY9ny8-YsE9w7zxRzY4yFzfqbQ6RvcyWo",
+  authDomain: "congreso-vino-nuevo.firebaseapp.com",
+  projectId: "congreso-vino-nuevo",
+  storageBucket: "congreso-vino-nuevo.firebasestorage.app",
+  messagingSenderId: "94988586558",
+  appId: "1:94988586558:web:7bcc6ffded507066818b6f"
 };
