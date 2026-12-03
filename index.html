@@ -38,6 +38,7 @@ img{max-width:100%;height:auto;display:block}
 /* Estado antes / después del evento */
 [data-estado="antes"] .solo-despues{display:none!important}
 [data-estado="despues"] .solo-antes{display:none!important}
+[data-notas="listo"] .solo-notas-antes{display:none!important}
 
 /* Accesibilidad */
 .skip{position:absolute;left:-999px;top:0;background:var(--morado);color:#fff;padding:.8rem 1rem;z-index:100;border-radius:0 0 10px 0}
@@ -296,10 +297,7 @@ footer .small{font-size:.85rem;opacity:.75}
           <li><i aria-hidden="true">4</i>Ps. Gabriela de Medina</li>
         </ul>
         <div class="sede">
-          <span class="badge">Ágape</span>
-          <!-- CAMBIA: lugar y hora -->
-          <span class="badge">📍 Lugar del evento</span>
-          <span class="badge">🕒 Hora</span>
+          <span class="badge">Ministerio Internacional Ágape</span>
         </div>
       </div>
     </div>
@@ -327,7 +325,7 @@ footer .small{font-size:.85rem;opacity:.75}
         <p>Descarga las notas de cada mensaje en PDF, o todas juntas en un solo archivo.</p>
       </div>
 
-      <p class="aviso solo-antes">📝 Las notas estarán disponibles para descargar después de la conferencia, el 5 de diciembre.</p>
+      <p class="aviso solo-notas-antes">📝 Las notas estarán disponibles para descargar poco después de la conferencia.</p>
 
       <div class="search">
         <label for="buscar" class="sr">Buscar mensaje o conferencista</label>
@@ -434,7 +432,7 @@ footer .small{font-size:.85rem;opacity:.75}
           Facebook <span class="sr">(se abre en una pestaña nueva)</span></a></li>
       </ul>
     </div>
-    <p>Un evento de <strong>Ágape</strong></p>
+    <p>Un evento de <strong>Ministerio Internacional Ágape</strong></p>
     <p class="small">© 2026 · Todos los derechos reservados</p>
   </div>
 </footer>
@@ -457,14 +455,20 @@ footer .small{font-size:.85rem;opacity:.75}
 // CAMBIA: fecha y hora de inicio del evento (hora de Honduras, UTC-6)
 var EVENTO = new Date('2026-12-05T08:00:00-06:00');
 
+// CAMBIA: fecha desde la cual se activan las descargas de notas (hora de Honduras).
+// Sube los PDF a la carpeta notas/ ANTES de esta fecha.
+var NOTAS_DESDE = new Date('2026-12-06T00:00:00-06:00');
+
 // Estado: antes / después del evento. Para probar: añade ?vista=despues o ?vista=antes a la dirección.
 (function(){
   var forzado = new URLSearchParams(location.search).get('vista');
   var despues = forzado === 'despues' || (forzado !== 'antes' && Date.now() >= EVENTO.getTime());
   document.documentElement.setAttribute('data-estado', despues ? 'despues' : 'antes');
 
-  // Antes del evento, las descargas de notas aún no están disponibles
-  if(!despues){
+  // Las notas se activan en su propia fecha (NOTAS_DESDE), distinta a la del evento
+  var notasListas = forzado === 'despues' || (forzado !== 'antes' && Date.now() >= NOTAS_DESDE.getTime());
+  document.documentElement.setAttribute('data-notas', notasListas ? 'listo' : 'antes');
+  if(!notasListas){
     document.querySelectorAll('#notas a.dl').forEach(function(a){
       a.classList.add('off'); a.setAttribute('aria-disabled','true'); a.setAttribute('tabindex','-1');
     });
