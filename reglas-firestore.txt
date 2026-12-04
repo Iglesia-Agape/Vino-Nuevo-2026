@@ -28,5 +28,11 @@ service cloud.firestore {
       // Solo los administradores aprueban, quitan o eliminan
       allow update, delete: if esAdmin();
     }
+
+    // Pantalla del lobby: todos pueden leer, solo los administradores controlan
+    match /pantalla/{doc} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
   }
 }

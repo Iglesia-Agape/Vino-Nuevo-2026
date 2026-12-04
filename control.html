@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Control de pantalla · Vino Nuevo 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+:root{--morado:#431d61;--morado-2:#5d2f82;--lila:#f0b9fc;--rosa:#fdbdbd;--crema:#fff3e8;--blanco:#fffaf6;--magenta:#a13fc2}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--crema);color:var(--morado);line-height:1.5}
+header{background:var(--morado);color:var(--crema);padding:.9rem 0;position:sticky;top:0;z-index:5}
+.wrap{width:min(980px,100% - 2rem);margin-inline:auto}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+h1{margin:0;font-family:'Playfair Display',serif;font-style:italic;font-weight:800;font-size:1.35rem}
+h2{font-size:1.15rem;margin:0 0 .7rem}
+main{padding:1.2rem 0 4rem}
+.card{background:var(--blanco);border-radius:20px;padding:1.2rem 1.3rem;margin-bottom:1rem;box-shadow:0 8px 22px rgba(67,29,97,.1)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:.55rem 1.2rem;border:2px solid var(--morado);background:var(--morado);color:#fff}
+.btn.lila{background:var(--lila);color:var(--morado);border-color:var(--lila)}
+.btn.borde{background:transparent;color:var(--morado)}
+.btn.grande{padding:.9rem 1.8rem;font-size:1.1rem}
+.btn[aria-pressed=true]{background:var(--magenta);border-color:var(--magenta);color:#fff}
+header .btn{background:transparent;border-color:var(--crema);color:var(--crema)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+label{font-weight:600;font-size:.92rem;display:block;margin:.5rem 0 .2rem}
+input,select,textarea{font:inherit;color:inherit;border:2px solid rgba(67,29,97,.25);border-radius:12px;padding:.5rem .7rem;background:#fff;width:100%}
+input[type=checkbox]{width:auto}
+textarea{min-height:140px;resize:vertical}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+.esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem}
+.es{border:2px solid rgba(67,29,97,.18);border-radius:16px;padding:.8rem;background:#fff;display:flex;flex-direction:column;gap:.5rem}
+.es.vivo{border-color:var(--magenta);box-shadow:0 0 0 3px rgba(161,63,194,.25)}
+.es b{font-size:1.02rem}
+.es small{opacity:.7}
+.es .acc{display:flex;gap:.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.es label{margin:0;font-weight:500;display:flex;gap:.4rem;align-items:center}
+.es .btn{padding:.35rem .9rem;font-size:.9rem}
+.estado{display:inline-flex;align-items:center;gap:.5rem;background:var(--lila);border-radius:999px;padding:.2rem .9rem;font-weight:600;font-size:.92rem}
+.estado i{width:.7rem;height:.7rem;border-radius:50%;background:#2e9e57;display:inline-block}
+.estado.off i{background:#9b1c3b}
+.reloj{font-variant-numeric:tabular-nums;font-weight:700;font-size:3rem;line-height:1}
+.error{color:#9b1c3b;font-weight:600}
+.ayuda{font-size:.88rem;opacity:.75;margin:.3rem 0 0}
+.guardado{font-size:.85rem;opacity:.7;margin-left:.6rem}
+[hidden]{display:none!important}
+.login{text-align:center;margin-top:2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Control de pantalla</h1>
+    <div id="sesion" hidden><span id="correo" style="margin-right:.8rem;font-size:.9rem"></span><button class="btn" id="salir">Cerrar sesión</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card login" id="login">
+    <p>Entra con la cuenta de Google autorizada para controlar la pantalla.</p>
+    <button class="btn grande" id="entrar">Iniciar sesión con Google</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </div>
+
+  <div id="panel" hidden>
+    <p class="error" id="panel-error" role="alert"></p>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Pantalla <span class="guardado" id="guardado"></span></h2>
+        <span class="estado" id="est"><i></i><span id="est-t">Mostrando</span></span>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn grande" id="b-mostrar" aria-pressed="false">Mostrar</button>
+        <button class="btn grande borde" id="b-ocultar" aria-pressed="false">Ocultar</button>
+        <label style="margin:0 0 0 .6rem;font-weight:500"><input type="checkbox" id="c-negro"> Al ocultar, poner pantalla negra</label>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <strong>Modo:</strong>
+        <button class="btn" id="b-auto" aria-pressed="false">Automático (rota las escenas)</button>
+        <button class="btn" id="b-fijo" aria-pressed="false">Fijo (deja una escena)</button>
+      </div>
+      <p class="ayuda">Ocultar muestra la pantalla de fondo (morado) sin cambiar nada de lo demás.</p>
+    </div>
+
+    <div class="card">
+      <h2>Escenas</h2>
+      <div class="esc" id="escenas"></div>
+      <p class="ayuda">«Poner ahora» deja esa escena fija en la pantalla. La casilla «En rotación» decide cuáles pasan solas en modo automático.</p>
+      <div class="cols" style="margin-top:.6rem">
+        <div><label for="i-segs">Segundos por escena</label><input type="number" id="i-segs" min="4" max="300" value="15"></div>
+        <div><label for="i-segsfoto">Segundos por foto</label><input type="number" id="i-segsfoto" min="3" max="60" value="6"></div>
+        <div><label for="s-anim">Animación de las fotos</label>
+          <select id="s-anim">
+            <option value="mezcla">Mezcla (varía cada foto)</option>
+            <option value="zoom">Zoom suave</option>
+            <option value="fundido">Fundido</option>
+            <option value="deslizar">Deslizar</option>
+            <option value="subir">Subir</option>
+          </select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Timer</h2>
+      <div class="row"><div class="reloj" id="t-reloj">00:00</div><span class="guardado" id="t-est"></span></div>
+      <div class="cols">
+        <div style="grid-column:span 2"><label for="t-titulo">Texto sobre el timer</label><input id="t-titulo" value="Ya casi comenzamos" maxlength="60"></div>
+        <div><label for="t-min">Minutos</label><input type="number" id="t-min" min="0" max="600" value="10"></div>
+        <div><label for="t-hora">…o hasta la hora</label><input type="time" id="t-hora"></div>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn" id="t-ini">▶ Iniciar</button>
+        <button class="btn borde" id="t-pau">⏸ Pausar</button>
+        <button class="btn borde" id="t-rei">↺ Reiniciar</button>
+        <button class="btn lila" id="t-mas">+1 min</button>
+        <button class="btn lila" id="t-menos">−1 min</button>
+        <button class="btn lila" id="t-ver">Poner timer en pantalla</button>
+      </div>
+      <p class="ayuda">Iniciar usa los minutos, o la hora si la escribes (por ejemplo 8:00). Después se podrá conectar con ProPresenter.</p>
+    </div>
+
+    <div class="card">
+      <h2>Menú</h2>
+      <label for="m-titulo">Título</label><input id="m-titulo" maxlength="40" value="Menú">
+      <label for="m-menu">Una línea por platillo o bebida</label>
+      <textarea id="m-menu" placeholder="# Comida&#10;Sándwich de pollo&#10;Fruta con yogur&#10;# Bebidas&#10;Café&#10;Jugo natural"></textarea>
+      <p class="ayuda">Una línea que empiece con # es un subtítulo (Comida, Bebidas…). Se guarda solo.</p>
+    </div>
+
+    <div class="card">
+      <h2>Frases para las fotos</h2>
+      <textarea id="f-frases" placeholder="Dios hace nuevas todas las cosas&#10;Eres amada y escogida&#10;Vino nuevo en odres nuevos"></textarea>
+      <p class="ayuda">Una frase por línea; salen en orden sobre cada foto (si la foto no trae su propia frase en media/lista.js). Hay <b id="n-fotos">0</b> foto(s) cargadas.</p>
+    </div>
+
+    <div class="card">
+      <h2>Video</h2>
+      <label for="v-sel">Video de la lista</label>
+      <select id="v-sel"><option value="">— elige —</option></select>
+      <label for="v-url">…o pega un enlace de YouTube / dirección de un MP4</label>
+      <input id="v-url" placeholder="https://youtu.be/...">
+      <label for="v-vol">Volumen: <span id="v-vol-n">100</span>%</label>
+      <input type="range" id="v-vol" min="0" max="100" value="100">
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn" id="v-play">▶ Reproducir en pantalla</button>
+        <button class="btn borde" id="v-pause">⏸ Pausar</button>
+        <button class="btn borde" id="v-stop">■ Detener y salir</button>
+      </div>
+      <p class="ayuda">Reproducir pone el video en pantalla y lo inicia. Detener y salir regresa a las escenas automáticas. La primera vez, haz clic una vez en la pantalla del lobby para permitir el sonido.</p>
+    </div>
+
+    <div class="card">
+      <h2>Mensaje en pantalla</h2>
+      <input id="g-msg" maxlength="90" placeholder="Ej.: ¡Bienvenidas! Ya vamos a comenzar">
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn" id="g-ver">Mostrar mensaje</button>
+        <button class="btn borde" id="g-auto">Volver a automático</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="media/lista.js"></script>
+<script src="firebase-config.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.addEventListener('load',function(){
+var $=function(id){return document.getElementById(id)};
+var cfg=window.FIREBASE_CONFIG,MEDIA=window.MEDIA||{fotos:[],videos:[]};
+if(!(cfg&&cfg.apiKey&&cfg.projectId&&String(cfg.apiKey).indexOf('PEGA')!==0&&window.firebase)){
+  $('login-error').textContent='Falta configurar Firebase en firebase-config.js (ver GUIA-PANTALLA.md).';$('entrar').disabled=true;return;
+}
+firebase.initializeApp(cfg);
+var auth=firebase.auth(),doc=firebase.firestore().collection('pantalla').doc('estado');
+var ESC=[
+ {id:'afiche',n:'Arte oficial',d:'Afiche del evento'},
+ {id:'bienvenida',n:'Bienvenida',d:'Título y bienvenida'},
+ {id:'timer',n:'Timer',d:'Cuenta regresiva'},
+ {id:'devocional',n:'Devocional',d:'QR para entrar'},
+ {id:'menu',n:'Menú',d:'Lista del menú'},
+ {id:'fotos',n:'Fotos y frases',d:'Una a una, con animación'},
+ {id:'video',n:'Video',d:'Se controla abajo'},
+ {id:'mensaje',n:'Mensaje',d:'Texto grande'}
+];
+var E={mostrar:true,modo:'auto',escena:'afiche',activas:['afiche','bienvenida','devocional','menu','fotos'],segs:15,segsFoto:6,anim:'mezcla'};
+var offset=0;
+(function(){var t0=Date.now();fetch(location.href,{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('Date');if(!d)return;var t1=Date.now();offset=new Date(d).getTime()+(t1-t0)/2-t1;}).catch(function(){});})();
+function ahora(){return Date.now()+offset;}
+
+auth.onAuthStateChanged(function(u){
+  $('login').hidden=!!u;$('panel').hidden=!u;$('sesion').hidden=!u;
+  if(u){$('correo').textContent=u.email;suscribir();}
+});
+$('entrar').onclick=function(){
+  $('login-error').textContent='';
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){
+    $('login-error').textContent='No se pudo iniciar sesión. '+(e&&e.code==='auth/unauthorized-domain'?'Este dominio no está autorizado en Firebase.':'');
+  });
+};
+$('salir').onclick=function(){auth.signOut();};
+
+function guarda(obj){
+  $('panel-error').textContent='';
+  doc.set(obj,{merge:true}).then(function(){
+    $('guardado').textContent='Guardado ✓';setTimeout(function(){$('guardado').textContent='';},1500);
+  }).catch(function(e){
+    $('panel-error').textContent=(e&&e.code==='permission-denied')?'Esta cuenta no tiene permiso, o faltan publicar las reglas nuevas (ver guía).':'No se pudo guardar. Revisa la conexión.';
+  });
+}
+var deb={};
+function guardaTarde(k,obj){clearTimeout(deb[k]);deb[k]=setTimeout(function(){guarda(obj);},600);}
+
+var primero=true,unsub=null;
+function suscribir(){
+  if(unsub)return;
+  unsub=doc.onSnapshot(function(s){
+    if(s.exists){var d=s.data();for(var k in d)E[k]=d[k];}
+    pinta(primero);primero=false;
+  },function(){$('panel-error').textContent='No se pudo leer el estado de la pantalla.';});
+}
+
+function enfoque(el){return document.activeElement===el;}
+function setVal(el,v){if(!enfoque(el)&&v!=null)el.value=v;}
+
+function pinta(inicial){
+  $('b-mostrar').setAttribute('aria-pressed',E.mostrar!==false);
+  $('b-ocultar').setAttribute('aria-pressed',E.mostrar===false);
+  $('est').classList.toggle('off',E.mostrar===false);
+  $('est-t').textContent=E.mostrar===false?'Oculta':(E.modo==='fijo'?'Fija: '+nombre(E.escena):'Automático');
+  $('c-negro').checked=E.fondoOculto==='negro';
+  $('b-auto').setAttribute('aria-pressed',E.modo!=='fijo');
+  $('b-fijo').setAttribute('aria-pressed',E.modo==='fijo');
+  setVal($('i-segs'),E.segs);setVal($('i-segsfoto'),E.segsFoto);setVal($('s-anim'),E.anim);
+  if(inicial||!enfoque($('m-menu')))setVal($('m-menu'),E.menu);
+  setVal($('m-titulo'),E.menuTitulo);setVal($('f-frases'),E.frases);setVal($('g-msg'),E.mensaje);
+  if(E.timer)setVal($('t-titulo'),E.timer.titulo);
+  var g=$('escenas');g.innerHTML='';
+  ESC.forEach(function(e){
+    var vivo=E.modo==='fijo'&&E.escena===e.id;
+    var d=document.createElement('div');d.className='es'+(vivo?' vivo':'');
+    var auto=e.id!=='video';
+    d.innerHTML='<div><b></b><br><small></small></div><div class="acc"></div>';
+    d.querySelector('b').textContent=e.n;d.querySelector('small').textContent=e.d;
+    var acc=d.querySelector('.acc');
+    var b=document.createElement('button');b.className='btn'+(vivo?'':' lila');b.textContent=vivo?'En pantalla':'Poner ahora';
+    b.onclick=function(){guarda({modo:'fijo',escena:e.id,mostrar:true});};
+    acc.appendChild(b);
+    if(auto){
+      var l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=(E.activas||[]).indexOf(e.id)>=0;
+      c.onchange=function(){
+        var a=(E.activas||[]).filter(function(x){return x!==e.id;});
+        if(c.checked)a.push(e.id);
+        a.sort(function(x,y){return ESC.findIndex(function(z){return z.id===x})-ESC.findIndex(function(z){return z.id===y})});
+        E.activas=a;guarda({activas:a});
+      };
+      l.appendChild(c);l.appendChild(document.createTextNode('En rotación'));acc.appendChild(l);
+    }
+    g.appendChild(d);
+  });
+  $('n-fotos').textContent=(MEDIA.fotos||[]).length;
+  pintaTimer();
+}
+function nombre(id){var e=ESC.filter(function(x){return x.id===id})[0];return e?e.n:id;}
+
+/* mostrar / ocultar / modo */
+$('b-mostrar').onclick=function(){guarda({mostrar:true});};
+$('b-ocultar').onclick=function(){guarda({mostrar:false});};
+$('c-negro').onchange=function(){guarda({fondoOculto:this.checked?'negro':'morado'});};
+$('b-auto').onclick=function(){guarda({modo:'auto'});};
+$('b-fijo').onclick=function(){guarda({modo:'fijo',escena:E.escena||'afiche'});};
+function num(el,min,max,def){var n=parseInt(el.value,10);if(isNaN(n))n=def;return Math.min(max,Math.max(min,n));}
+$('i-segs').oninput=function(){guardaTarde('segs',{segs:num(this,4,300,15)});};
+$('i-segsfoto').oninput=function(){guardaTarde('sf',{segsFoto:num(this,3,60,6)});};
+$('s-anim').onchange=function(){guarda({anim:this.value});};
+$('m-titulo').oninput=function(){guardaTarde('mt',{menuTitulo:this.value});};
+$('m-menu').oninput=function(){guardaTarde('mm',{menu:this.value});};
+$('f-frases').oninput=function(){guardaTarde('ff',{frases:this.value});};
+
+/* timer */
+function restante(){
+  var t=E.timer;if(!t)return 0;
+  if(t.corriendo&&t.t0)return Math.max(0,Math.round((t.resta*1000-(ahora()-t.t0))/1000));
+  return Math.max(0,Math.round(t.resta||0));
+}
+function fmt(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return (n<10?'0':'')+n};return (h?h+':':'')+p(m)+':'+p(x);}
+function pintaTimer(){
+  var s=restante();$('t-reloj').textContent=fmt(s);
+  var t=E.timer;$('t-est').textContent=!t?'':(t.corriendo?(s?'Corriendo':'¡Terminó!'):'Detenido');
+}
+setInterval(pintaTimer,300);
+function titulo(){return $('t-titulo').value.trim()||'Ya casi comenzamos';}
+function duracion(){
+  var h=$('t-hora').value;
+  if(h){
+    var p=h.split(':'),n=new Date(ahora()),f=new Date(n.getTime());
+    f.setHours(+p[0],+p[1],0,0);
+    if(f<=n)f.setDate(f.getDate()+1);
+    return Math.round((f-n)/1000);
+  }
+  return num($('t-min'),0,600,10)*60;
+}
+$('t-ini').onclick=function(){guarda({timer:{titulo:titulo(),resta:duracion(),corriendo:true,t0:ahora()}});};
+$('t-pau').onclick=function(){
+  var t=E.timer||{};
+  if(t.corriendo){guarda({timer:{titulo:titulo(),resta:restante(),corriendo:false,t0:0}});}
+  else{guarda({timer:{titulo:titulo(),resta:t.resta||0,corriendo:true,t0:ahora()}});}
+};
+$('t-rei').onclick=function(){guarda({timer:{titulo:titulo(),resta:duracion(),corriendo:false,t0:0}});};
+function ajusta(d){var s=Math.max(0,restante()+d),t=E.timer||{};guarda({timer:{titulo:titulo(),resta:s,corriendo:!!t.corriendo,t0:t.corriendo?ahora():0}});}
+$('t-mas').onclick=function(){ajusta(60);};
+$('t-menos').onclick=function(){ajusta(-60);};
+$('t-ver').onclick=function(){guarda({modo:'fijo',escena:'timer',mostrar:true});};
+$('t-titulo').oninput=function(){var t=E.timer||{resta:0,corriendo:false,t0:0};guardaTarde('tt',{timer:{titulo:titulo(),resta:t.resta||0,corriendo:!!t.corriendo,t0:t.t0||0}});};
+
+/* video */
+(MEDIA.videos||[]).forEach(function(v){var o=document.createElement('option');o.value=v.src;o.textContent=v.nombre||v.src;$('v-sel').appendChild(o);});
+$('v-sel').onchange=function(){if(this.value)$('v-url').value='';};
+$('v-url').oninput=function(){if(this.value)$('v-sel').value='';};
+$('v-vol').oninput=function(){$('v-vol-n').textContent=this.value;if(E.video&&E.video.src)cmdVideo(E.video.cmd==='pause'?'pause':'play',true);};
+function srcVideo(){return $('v-url').value.trim()||$('v-sel').value||(E.video&&E.video.src)||'';}
+function cmdVideo(cmd,soloVol){
+  var src=srcVideo();
+  if(!src){$('panel-error').textContent='Elige un video de la lista o pega un enlace.';return;}
+  var o={video:{src:src,cmd:cmd,n:Date.now(),vol:+$('v-vol').value}};
+  if(!soloVol||E.escena!=='video'){o.escena='video';o.modo='fijo';o.mostrar=true;}
+  guarda(o);
+}
+$('v-play').onclick=function(){cmdVideo('play');};
+$('v-pause').onclick=function(){cmdVideo('pause');};
+$('v-stop').onclick=function(){
+  var src=srcVideo();
+  guarda({video:{src:src,cmd:'stop',n:Date.now(),vol:+$('v-vol').value},modo:'auto'});
+};
+
+/* mensaje */
+$('g-ver').onclick=function(){guarda({mensaje:$('g-msg').value.trim(),modo:'fijo',escena:'mensaje',mostrar:true});};
+$('g-auto').onclick=function(){guarda({modo:'auto'});};
+});
+</script>
+</body>
+</html>
