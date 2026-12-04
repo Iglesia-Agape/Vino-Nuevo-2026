@@ -965,8 +965,8 @@ var DEV_COMPLETO_PDF = 'devocional/devocional-completo.pdf';
     if(sel===DEVOCIONAL.length-1) despedida();
     if(d.pdf){
       var ac=el('div','dev-acciones'),a=el('a','btn lila small','⬇ Descargar PDF del día');
-      a.href=d.pdf; a.setAttribute('download',''); ac.appendChild(a);
-      if(sel===DEVOCIONAL.length-1&&DEV_COMPLETO_PDF){var a2=el('a','btn small','⬇ Devocional completo (PDF)');a2.href=DEV_COMPLETO_PDF;a2.setAttribute('download','');ac.appendChild(a2);}
+      a.href=d.pdf; a.setAttribute('download','Devocional Vino Nuevo - Día '+(sel+1)+'.pdf'); ac.appendChild(a);
+      if(sel===DEVOCIONAL.length-1&&DEV_COMPLETO_PDF){var a2=el('a','btn small','⬇ Devocional completo (PDF)');a2.href=DEV_COMPLETO_PDF;a2.setAttribute('download','Devocional Vino Nuevo - Completo.pdf');ac.appendChild(a2);}
       panel.appendChild(ac);
     }
     var nav=el('div','dev-nav');
