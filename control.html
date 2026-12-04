@@ -48,6 +48,15 @@ textarea{min-height:140px;resize:vertical}
 .ayuda{font-size:.88rem;opacity:.75;margin:.3rem 0 0}
 .guardado{font-size:.85rem;opacity:.7;margin-left:.6rem}
 [hidden]{display:none!important}
+.top{display:grid;grid-template-columns:1fr;gap:1rem}
+@media(min-width:760px){.top.con-prev{grid-template-columns:1fr 250px}}
+.prev{background:var(--blanco);border-radius:20px;padding:.8rem;box-shadow:0 8px 22px rgba(67,29,97,.1);text-align:center;align-self:start;margin-bottom:1rem}
+.prev .marco{width:216px;height:384px;margin:.5rem auto;border-radius:14px;overflow:hidden;background:#000;position:relative}
+.prev iframe{width:1080px;height:1920px;border:0;transform:scale(.2);transform-origin:0 0;pointer-events:none}
+.prog{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.5rem}
+.prog .btn{padding:.4rem 1rem}
+.prog .x{border:0;background:none;cursor:pointer;color:#9b1c3b;font-size:1.1rem}
+.rapidos{display:flex;gap:.5rem;flex-wrap:wrap}
 .login{text-align:center;margin-top:2rem}
 </style>
 </head>
@@ -69,6 +78,7 @@ textarea{min-height:140px;resize:vertical}
   <div id="panel" hidden>
     <p class="error" id="panel-error" role="alert"></p>
 
+    <div class="top" id="top"><div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Pantalla <span class="guardado" id="guardado"></span></h2>
@@ -88,12 +98,49 @@ textarea{min-height:140px;resize:vertical}
     </div>
 
     <div class="card">
+      <h2>Programas</h2>
+      <p class="ayuda" style="margin:0 0 .6rem">Un clic cambia varias cosas a la vez (escenas, modo, segundos, animación).</p>
+      <div id="programas"></div>
+      <div class="row" style="margin-top:.6rem">
+        <input id="p-nombre" maxlength="30" placeholder="Nombre, ej.: Receso de la tarde" style="flex:1;min-width:180px">
+        <button class="btn lila" id="p-guardar">Guardar configuración actual</button>
+      </div>
+      <p class="ayuda">Guarda lo que tengas ahora: modo, escena fija, escenas en rotación, segundos y animación de fotos.</p>
+    </div>
+
+    <div class="card">
+      <h2>Aviso rápido</h2>
+      <div class="rapidos">
+        <button class="btn" id="r-receso">☕ Receso</button>
+        <button class="btn lila" id="r-comenzar">⏱ Ya casi comenzamos</button>
+        <button class="btn lila" id="r-vuelta">✨ Regresamos en breve</button>
+      </div>
+      <div class="cols" style="margin-top:.6rem"><div><label for="r-min">Minutos</label><input type="number" id="r-min" min="1" max="120" value="10"></div></div>
+      <p class="ayuda">Pone el timer en pantalla con ese texto y lo inicia, todo de una vez. Para terminar el aviso, elige un programa o «Volver a automático».</p>
+    </div>
+    </div>
+    <aside class="prev" id="prev" hidden>
+      <strong>Vista previa</strong>
+      <div class="marco"><iframe id="prev-if" title="Vista previa de la pantalla" tabindex="-1"></iframe></div>
+      <p class="ayuda" style="margin:0">En modo automático puede ir unos segundos distinta a la real.</p>
+    </aside></div>
+    <label style="font-weight:500;margin:-.4rem 0 1rem"><input type="checkbox" id="c-prev"> Mostrar vista previa de la pantalla</label>
+
+    <div class="card">
       <h2>Escenas</h2>
       <div class="esc" id="escenas"></div>
+      <div class="row" style="margin-top:.8rem">
+        <button class="btn lila" id="n-ant">⏮ Escena anterior</button>
+        <button class="btn lila" id="n-sig">Escena siguiente ⏭</button>
+        <button class="btn lila" id="n-foto">Saltar foto ⏩</button>
+      </div>
       <p class="ayuda">«Poner ahora» deja esa escena fija en la pantalla. La casilla «En rotación» decide cuáles pasan solas en modo automático.</p>
       <div class="cols" style="margin-top:.6rem">
         <div><label for="i-segs">Segundos por escena</label><input type="number" id="i-segs" min="4" max="300" value="15"></div>
         <div><label for="i-segsfoto">Segundos por foto</label><input type="number" id="i-segsfoto" min="3" max="60" value="6"></div>
+        <div><label for="s-ajuste">Ajuste de las fotos</label>
+          <select id="s-ajuste"><option value="cubrir">Llenar la pantalla (recorta)</option><option value="contener">Mostrar completa (con bordes)</option></select></div>
+        <div><label for="c-alea" style="margin-top:1.9rem"><input type="checkbox" id="c-alea"> Orden aleatorio</label></div>
         <div><label for="s-anim">Animación de las fotos</label>
           <select id="s-anim">
             <option value="mezcla">Mezcla (varía cada foto)</option>
@@ -101,6 +148,14 @@ textarea{min-height:140px;resize:vertical}
             <option value="fundido">Fundido</option>
             <option value="deslizar">Deslizar</option>
             <option value="subir">Subir</option>
+            <option value="zoomout">Zoom hacia atrás</option>
+            <option value="panizq">Paneo a la izquierda</option>
+            <option value="pander">Paneo a la derecha</option>
+            <option value="cortina">Cortina (lateral)</option>
+            <option value="persiana">Persiana (vertical)</option>
+            <option value="circulo">Círculo que se abre</option>
+            <option value="desenfoque">Desenfoque que se aclara</option>
+            <option value="giro">Giro suave</option>
           </select></div>
       </div>
     </div>
@@ -237,7 +292,7 @@ function pinta(inicial){
   $('c-negro').checked=E.fondoOculto==='negro';
   $('b-auto').setAttribute('aria-pressed',E.modo!=='fijo');
   $('b-fijo').setAttribute('aria-pressed',E.modo==='fijo');
-  setVal($('i-segs'),E.segs);setVal($('i-segsfoto'),E.segsFoto);setVal($('s-anim'),E.anim);
+  setVal($('i-segs'),E.segs);setVal($('i-segsfoto'),E.segsFoto);setVal($('s-anim'),E.anim);setVal($('s-ajuste'),E.ajuste||'cubrir');$('c-alea').checked=!!E.aleatorio;
   if(inicial||!enfoque($('m-menu')))setVal($('m-menu'),E.menu);
   setVal($('m-titulo'),E.menuTitulo);setVal($('f-frases'),E.frases);setVal($('g-msg'),E.mensaje);
   if(E.timer)setVal($('t-titulo'),E.timer.titulo);
@@ -265,9 +320,58 @@ function pinta(inicial){
     g.appendChild(d);
   });
   $('n-fotos').textContent=(MEDIA.fotos||[]).length;
-  pintaTimer();
+  pintaTimer();pintaProg();
 }
 function nombre(id){var e=ESC.filter(function(x){return x.id===id})[0];return e?e.n:id;}
+
+/* programas */
+function progBase(){return [
+ {nombre:'Antes de empezar',modo:'auto',activas:['afiche','bienvenida','devocional','menu','fotos'],segs:15},
+ {nombre:'Solo fotos',modo:'fijo',escena:'fotos'},
+ {nombre:'Cierre',modo:'auto',activas:['afiche','devocional','fotos'],segs:20}
+];}
+function aplicaProg(p){
+  var o={mostrar:true},k;
+  ['modo','escena','activas','segs','segsFoto','anim','ajuste','aleatorio'].forEach(function(k){if(p[k]!==undefined)o[k]=p[k];});
+  if(p.modo==='auto'&&o.escena===undefined){}
+  guarda(o);
+}
+function pintaProg(){
+  var box=$('programas');box.innerHTML='';
+  var todos=progBase().map(function(p){return {p:p,fijo:true};}).concat((E.programas||[]).map(function(p,i){return {p:p,i:i};}));
+  todos.forEach(function(t){
+    var d=document.createElement('div');d.className='prog';
+    var b=document.createElement('button');b.className='btn'+(t.fijo?' lila':'');b.textContent='▶ '+t.p.nombre;b.onclick=function(){aplicaProg(t.p);};
+    d.appendChild(b);
+    if(!t.fijo){var x=document.createElement('button');x.className='x';x.title='Borrar programa';x.textContent='✕';x.setAttribute('aria-label','Borrar programa '+t.p.nombre);
+      x.onclick=function(){if(!confirm('¿Borrar el programa «'+t.p.nombre+'»?'))return;var a=(E.programas||[]).slice();a.splice(t.i,1);E.programas=a;guarda({programas:a});pintaProg();};d.appendChild(x);}
+    box.appendChild(d);
+  });
+}
+$('p-guardar').onclick=function(){
+  var n=$('p-nombre').value.trim();if(!n){$('panel-error').textContent='Escribe un nombre para el programa.';return;}
+  var p={nombre:n,modo:E.modo==='fijo'?'fijo':'auto',activas:E.activas||[],segs:E.segs||15,segsFoto:E.segsFoto||6,anim:E.anim||'mezcla',ajuste:E.ajuste||'cubrir',aleatorio:!!E.aleatorio};
+  if(p.modo==='fijo')p.escena=E.escena||'afiche';
+  var a=(E.programas||[]).concat([p]).slice(-12);E.programas=a;guarda({programas:a});$('p-nombre').value='';pintaProg();
+};
+/* aviso rápido: timer + escena */
+function aviso(txt){
+  var m=num($('r-min'),1,120,10);
+  $('t-titulo').value=txt;
+  guarda({modo:'fijo',escena:'timer',mostrar:true,timer:{titulo:txt,resta:m*60,corriendo:true,t0:ahora()}});
+}
+$('r-receso').onclick=function(){aviso('Receso · regresamos en');};
+$('r-comenzar').onclick=function(){aviso('Ya casi comenzamos');};
+$('r-vuelta').onclick=function(){aviso('Regresamos en breve');};
+/* vista previa */
+function prevOn(on){
+  $('prev').hidden=!on;$('top').classList.toggle('con-prev',on);$('c-prev').checked=on;
+  var f=$('prev-if');if(on&&!f.getAttribute('src'))f.src='pantalla.html?preview=1';
+  try{localStorage.setItem('prevPantalla',on?'1':'0');}catch(e){}
+}
+$('c-prev').onchange=function(){prevOn(this.checked);};
+var pv=false;try{pv=localStorage.getItem('prevPantalla')==='1';}catch(e){}
+if(pv)prevOn(true);
 
 /* mostrar / ocultar / modo */
 $('b-mostrar').onclick=function(){guarda({mostrar:true});};
@@ -278,6 +382,17 @@ $('b-fijo').onclick=function(){guarda({modo:'fijo',escena:E.escena||'afiche'});}
 function num(el,min,max,def){var n=parseInt(el.value,10);if(isNaN(n))n=def;return Math.min(max,Math.max(min,n));}
 $('i-segs').oninput=function(){guardaTarde('segs',{segs:num(this,4,300,15)});};
 $('i-segsfoto').oninput=function(){guardaTarde('sf',{segsFoto:num(this,3,60,6)});};
+$('s-ajuste').onchange=function(){guarda({ajuste:this.value});};
+$('c-alea').onchange=function(){guarda({aleatorio:this.checked});};
+function nav(tipo){
+  if(E.modo==='fijo'){
+    var ids=ESC.map(function(x){return x.id}).filter(function(x){return x!=='video'}),i=ids.indexOf(E.escena);
+    var j=tipo==='ant'?(i<=0?ids.length-1:i-1):(i+1)%ids.length;guarda({escena:ids[j],mostrar:true});
+  }else guarda({cmd:{tipo:tipo,n:Date.now()}});
+}
+$('n-ant').onclick=function(){nav('ant');};
+$('n-sig').onclick=function(){nav('sig');};
+$('n-foto').onclick=function(){guarda({cmd:{tipo:'foto',n:Date.now()}});};
 $('s-anim').onchange=function(){guarda({anim:this.value});};
 $('m-titulo').oninput=function(){guardaTarde('mt',{menuTitulo:this.value});};
 $('m-menu').oninput=function(){guardaTarde('mm',{menu:this.value});};
