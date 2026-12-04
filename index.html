@@ -122,7 +122,31 @@ section{padding:5rem 0;position:relative;overflow:hidden;scroll-margin-top:60px}
 .dev-video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin:1.2rem 0;background:var(--morado)}
 .dev-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .dev-video.sin{display:grid;place-items:center;text-align:center;padding:1rem;color:var(--crema);background:linear-gradient(135deg,var(--morado),var(--morado-2))}
-.dev-texto{margin:0;white-space:pre-line}
+.dev-texto{margin:0 0 .9rem}
+.dev-panel{position:relative;overflow:hidden}
+.dev-panel::before{content:"";position:absolute;right:-26px;top:-22px;width:130px;height:147px;background:url("assets/hoja-v.webp") center/contain no-repeat;opacity:.9;pointer-events:none}
+.dev-panel>*{position:relative}
+.dev-tema{display:inline-block;background:var(--lila);border-radius:999px;padding:.12rem .85rem;font-weight:700;font-size:.85rem;margin:0 0 .5rem}
+.dev-h4{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:800;font-size:1.3rem;color:var(--magenta);margin:1.6rem 0 .5rem;display:flex;align-items:center;gap:.5rem}
+.dev-h4::before{content:"";width:22px;height:25px;background:url("assets/uvas-h.webp") center/contain no-repeat;flex:none}
+.dev-ref{display:block;margin-top:.4rem;font-style:normal;font-weight:700;font-size:.9rem;letter-spacing:.04em;color:var(--morado)}
+.dev-vers{background:#f9e6fd;border:1.5px solid var(--lila);border-radius:16px;padding:.9rem 1.1rem;margin:1.3rem 0 .8rem;font-size:.97rem}
+.dev-card{background:#fff;border:1px solid #ead2f3;border-radius:16px;padding:.9rem 1.1rem;margin:1rem 0;box-shadow:0 4px 12px rgba(67,29,97,.07)}
+.dev-card dt{font-weight:700}.dev-card dd{margin:0 0 .6rem}
+.dev-card.ora{background:linear-gradient(135deg,#f9e6fd,#fde7e7);border-color:var(--lila);font-style:italic}
+.dev-preg{margin:1rem 0 .3rem;font-weight:600}
+.dev-resp{display:block;width:100%;font:inherit;color:inherit;border:2px solid rgba(67,29,97,.18);border-radius:12px;padding:.55rem .75rem;background:#fff;resize:vertical;min-height:3.4rem}
+.dev-resp:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+.dev-nota-info{font-size:.82rem;color:var(--morado-2);margin:.3rem 0 0}
+.dev-cierre{text-align:center;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:800;color:var(--morado-2);font-size:1.2rem;margin:1.8rem 0 .4rem}
+.dev-intro{max-width:820px;margin:0 auto 1.6rem;background:var(--blanco);border-radius:var(--radius);box-shadow:var(--shadow);padding:0 clamp(1.1rem,3vw,1.8rem)}
+.dev-intro summary{cursor:pointer;font-weight:700;padding:1rem 0;list-style:none;display:flex;align-items:center;gap:.6rem}
+.dev-intro summary::-webkit-details-marker{display:none}
+.dev-intro summary::before{content:"";width:22px;height:25px;background:url("assets/uvas-h.webp") center/contain no-repeat;flex:none}
+.dev-intro summary::after{content:"＋";margin-left:auto;color:var(--magenta)}
+.dev-intro[open] summary::after{content:"－"}
+.dev-intro .cuerpo{padding-bottom:1.3rem}
+.dev-intro ul{margin:.2rem 0 .8rem;padding-left:1.2rem}.dev-intro li{margin-bottom:.3rem}
 .dev-acciones{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
 .dev-nav{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-top:1.8rem;padding-top:1.2rem;border-top:1px solid rgba(67,29,97,.12)}
 .dev-bloq{text-align:center;padding:1.4rem 0}
@@ -326,6 +350,7 @@ footer .small{font-size:.85rem;opacity:.75}
         <h2 id="t-dev">Devocional de 7 días</h2>
         <p>Un tiempo diario con Dios para seguir creciendo después de la conferencia. Cada día se desbloquea en su fecha, del 7 al 13 de diciembre.</p>
       </div>
+      <details class="dev-intro" id="dev-intro"></details>
       <div class="dev-tabs" id="dev-tabs" role="tablist" aria-label="Días del devocional"></div>
       <div class="dev-panel" id="dev-panel" role="tabpanel" tabindex="0"></div>
       <noscript><p style="text-align:center">Activa JavaScript para ver el devocional.</p></noscript>
@@ -499,16 +524,309 @@ var NOTAS_DESDE = new Date('2026-12-06T00:00:00-06:00');
 // CAMBIA: contenido de cada día.
 //  fecha  = día en que se desbloquea (a las 12:00 a. m., hora de Honduras)
 //  video  = pega el enlace de YouTube o Vimeo, o solo el ID del video de YouTube. Déjalo vacío si aún no hay video.
-//  pdf    = (opcional) ruta de un PDF del día, por ejemplo 'recursos/devocional-dia-1.pdf'
+//  pdf    = ruta del PDF del día (en la carpeta devocional/)
+//  El texto de cada día (resumen, reflexión, oración…) también se edita aquí.
 var DEVOCIONAL = [
-  {fecha:'2026-12-07', titulo:'Título del día 1', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 1.', video:'', pdf:''},
-  {fecha:'2026-12-08', titulo:'Título del día 2', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 2.', video:'', pdf:''},
-  {fecha:'2026-12-09', titulo:'Título del día 3', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 3.', video:'', pdf:''},
-  {fecha:'2026-12-10', titulo:'Título del día 4', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 4.', video:'', pdf:''},
-  {fecha:'2026-12-11', titulo:'Título del día 5', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 5.', video:'', pdf:''},
-  {fecha:'2026-12-12', titulo:'Título del día 6', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 6.', video:'', pdf:''},
-  {fecha:'2026-12-13', titulo:'Título del día 7', cita:'Cita bíblica', texto:'Escribe aquí la reflexión del día 7.', video:'', pdf:''}
+ {
+  "fecha": "2026-12-07",
+  "tema": "Propósito",
+  "titulo": "Ester",
+  "cita": "Si ahora te quedas absolutamente callada, de otra parte vendrán el alivio y la liberación para los judíos, pero tú y la familia de tu padre perecerán. ¡Quién sabe si precisamente has llegado al trono para un momento como este!",
+  "ref": "Ester 4:14 NVI",
+  "resumen": [
+   "En el libro de Ester podemos observar el poder de Dios y la fuerza con que el Señor puede cambiar los designios humanos, por firmes, inmodificables y definitivos que estos parezcan.",
+   "A lo largo del relato vemos cómo la vida de una joven huérfana y el repudio del rey Asuero a su esposa, la reina Vasti, inician el cambio a una vida que ya estaba marcada con un propósito. Pues con la ayuda de Ester se logra liberar al pueblo judío de la destrucción decretada por la corona y de sus enemigos."
+  ],
+  "glosario": [],
+  "reflexion": [
+   "¿Soy capaz de ver tu propósito en medio del proceso?",
+   "¿Estoy dejando que mis temores detengan el propósito que has puesto en mí?"
+  ],
+  "oracion": "Señor, en este nuevo día te doy gracias por cada oportunidad que has puesto en mi vida, porque sé que tienes planes de bien y no de mal para mi vida. Ayúdame a poder verte en cada paso, en cada proceso y que, sin importar la adversidad en mi vida, tu mano me guiará y me sostendrá en todo momento. Padre, así como a Ester, pon en mí un corazón valiente y receptivo a tu voz, para honrarte y adorarte siempre…",
+  "video": "",
+  "pdf": "devocional/dia-1.pdf"
+ },
+ {
+  "fecha": "2026-12-08",
+  "tema": "Valentía",
+  "titulo": "Débora",
+  "cita": "Los campesinos de Israel desaparecieron; desaparecieron hasta que yo me levanté. ¡Yo, Débora, me levanté como una madre en Israel!",
+  "ref": "Jueces 5:7 NVI",
+  "resumen": [
+   "En un momento de crisis, tanto económica como espiritual, el pueblo de Israel había vivido oprimido por 20 años a manos del rey Jabín debido a su desobediencia a Dios. Ante la opresión, el pueblo de Israel clamó a Dios por ayuda. Entonces habló el Señor a Débora, quien era profetisa y juez de Israel."
+  ],
+  "glosario": [],
+  "reflexion": [
+   "¿Qué situación en tu vida necesita que te levantes con fe y convicción?",
+   "¿Qué aspectos puedo cambiar para mejorar mi liderazgo e influencia espiritual?"
+  ],
+  "oracion": "Señor, te doy gracias por un nuevo día en el que tu amor infinito me permite escuchar tu voz. Y en toda tu gloria también escuchas la nuestra. Permite que en todo tiempo podamos recordar que eres un Dios de promesas y que cada proceso en nuestras vidas tiene un propósito, y sé Tú quien nos prepara para ser ese instrumento agradable a tus ojos para cumplir tus planes, llevando tu palabra y siendo guía para otros con sabiduría, tal y como fue Débora en su momento, quien no esperó a que las condiciones fueran perfectas. Así como Débora, ayúdame, Señor, a escuchar tu voz y tener un corazón atento para ser mujeres que alienten a otros y recordar que Tú vas delante de mí hasta el fin…",
+  "video": "",
+  "pdf": "devocional/dia-2.pdf"
+ },
+ {
+  "fecha": "2026-12-09",
+  "tema": "Honra",
+  "titulo": "La mujer del perfume",
+  "cita": "Les aseguro que en cualquier parte del mundo donde se predique el evangelio, se contará también, en memoria de esta mujer, lo que ella hizo.",
+  "ref": "Marcos 14:9 NVI",
+  "resumen": [
+   "En su paso por Betania, la historia de hoy nos lleva a la aproximación de la celebración de la Pascua. La persecución contra Jesús era cada vez más fuerte, y mientras Él se encontraba en casa de Simón, entró una mujer con un hermoso frasco de alabastro que contenía un perfume costoso, el cual derramó sobre la cabeza de Jesús.",
+   "Algo curioso de esta historia es su relato, pues la podemos encontrar en Lucas 7:36-50, Juan 12:1-11, Mateo 26:6-13 y Marcos 14:3-9. Juan sugiere que la mujer es María de Betania, hermana de Lázaro y Marta; sin embargo, los otros escritores no lo especifican y sugieren que se trata de otra mujer. Aunque no tenemos la certeza de su nombre, tenemos la certeza de que Dios puso en su corazón el honrar a Jesús ungiéndolo con un perfume; escuchó a Dios y fue mayor la honra en su accionar."
+  ],
+  "glosario": [
+   [
+    "Frasco de alabastro",
+    "Es un recipiente de piedra blanca o translúcida, similar al mármol, muy usado para conservar ungüentos y fragancias sin que se evaporaran ni perdieran su pureza."
+   ],
+   [
+    "Unción",
+    "Tiene el significado de ser apartado, consagrado o capacitado por Dios para cumplir un propósito sagrado."
+   ]
+  ],
+  "reflexion": [
+   "¿Están siendo las críticas más fuertes que la voz de Dios en mi vida?",
+   "¿Qué tanto estoy dispuesta a entregar?"
+  ],
+  "oracion": "Señor, te doy gracias por un nuevo día en el que reconozco tu santidad, reconozco que solo Tú eres digno de recibir adoración y que tu mano sostiene mi corazón. Padre, hoy quiero construir mi vida en tu presencia y ser llena de ti, honrarte en cada área y en cada etapa de mi vida. Señor, sé Tú, y solo Tú, el centro de mi vida…",
+  "video": "",
+  "pdf": "devocional/dia-3.pdf"
+ },
+ {
+  "fecha": "2026-12-10",
+  "tema": "Lealtad",
+  "titulo": "Rut",
+  "cita": "¡Que el Señor te recompense por lo que has hecho! Que el Señor, Dios de Israel, bajo cuyas alas has venido a refugiarte, te lo pague con creces.",
+  "ref": "Rut 2:12 NVI",
+  "resumen": [
+   "Históricamente sabemos que la población más vulnerable son los niños, los ancianos y las viudas. En esta historia nos encontramos con Rut, quien, siendo joven, había quedado viuda junto a su cuñada y su suegra Noemí. Tenía la opción de volver con su familia, volver a casarse y tener hijos. Sin embargo, mostró lealtad para con su suegra y no la dejó sola: «Dondequiera que vivas, yo viviré. Tu pueblo será mi pueblo, tu Dios será mi Dios». Rut le dice esto a Noemí, siendo de gran impacto puesto que Rut era moabita (politeísta).",
+   "A lo largo del relato podemos notar que su carácter es lo que hace que se vuelva conocida rápidamente, pues al tomar la decisión de seguir junto a Noemí no se quejó en ningún momento ni de los cambios a su alrededor, ni del trabajo que tuvo que emplear para obtener alimento. Al contrario, vemos a una Rut receptiva al consejo, prudente en su trabajo y respetuosa de su nueva cultura."
+  ],
+  "glosario": [],
+  "reflexion": [
+   "¿Estoy buscando la mano de Dios en las decisiones que tomo?",
+   "¿A quién estoy escuchando?"
+  ],
+  "oracion": "Señor, te doy gracias por un nuevo día en el que tu presencia nunca se ha apartado de mi vida. Hoy, Padre, te entrego mis planes y mi vida; crea en mí un corazón dispuesto a seguirte, honrarte y servirte siempre, así como Rut dispuso su vida para seguirte y no hubo duda en su corazón. Señor, ayúdame a verte en los detalles, a ver tu mano guiándome y que tu luz ilumine cada paso de mi vida…",
+  "video": "",
+  "pdf": "devocional/dia-4.pdf"
+ },
+ {
+  "fecha": "2026-12-11",
+  "tema": "Fe",
+  "titulo": "Ana",
+  "cita": "Luego Ana oró: «¡Mi corazón se alegra en el Señor! El Señor me ha fortalecido. Ahora tengo una respuesta para mis enemigos; me alegro porque tú me rescataste».",
+  "ref": "1 Samuel 2:1 NTV",
+  "resumen": [
+   "Independientemente de nuestra situación actual, como mujeres podemos empatizar con el proceso que pasó Ana en su esterilidad; biológica e históricamente somos seres con la capacidad de crear vida. Al no poder darla, Ana se enfrentó a burlas, tristeza y profundo dolor.",
+   "La historia nos cuenta cómo Ana, a pesar de ese dolor, no dejó de ir al templo para adorar, pero, más importante aún, no dejó de ir a la presencia de Dios. Ana tomó su dolor y se lo presentó a Dios, y Dios escuchó su oración y le dio un hijo. Samuel fue entregado a Dios como Ana prometió; ella no olvidó la promesa que le hizo a Dios y honró la bendición que Dios puso en su vida, y por ello Dios le concedió cinco hijos más (1 Samuel 2:21)."
+  ],
+  "glosario": [],
+  "reflexion": [
+   "¿Estoy buscando a Dios en el desierto?",
+   "En la espera, ¿estoy confiando en Dios?"
+  ],
+  "oracion": "Señor, te doy gracias porque tu amor infinito nunca se aparta de mi vida; gracias porque puedo acercarme confiadamente a tu presencia y tengo la certeza de que escuchas mi clamor. Hoy te pido, Padre, que seas Tú, en todo momento, quien sane toda esterilidad en mi vida, sea o no consciente de ella. Señor, da vida y reverdece cada área de mi vida, y que en la espera, Padre, pueda tener un corazón como el de Ana, tan lleno de fe que no haya cabida para las dudas…",
+  "video": "",
+  "pdf": "devocional/dia-5.pdf"
+ },
+ {
+  "fecha": "2026-12-12",
+  "tema": "Escogida",
+  "titulo": "María, madre de Jesús",
+  "cita": "46 María respondió: —Oh, cuánto alaba mi alma al Señor. 47 ¡Cuánto mi espíritu se alegra en Dios mi Salvador! 48 Pues se fijó en su humilde sierva, y de ahora en adelante todas las generaciones me llamarán bendita.",
+  "ref": "Lucas 1:46-48 NTV",
+  "resumen": [
+   "Dios llama a una joven, María, en quien confía la vida del Mesías. Sin embargo, a pesar de las limitaciones humanas, María responde con fe a su llamado. Junto a José, su esposo, y lejos de lujos, huyen de persecuciones, y María da a luz a Jesús. Siendo un bebé, ese fue el inicio de una nueva etapa en su llamado, porque ¿cómo un bebé daría libertad al pueblo? Con el correr de la historia vemos que Jesús es criado cerca de la Palabra del Padre (Lucas 2:46) y aprende el oficio de su padre José (Marcos 6:3) para luego comenzar su ministerio.",
+   "Y en todo ese tiempo María mantuvo la fe en lo prometido por Dios, creyendo que su hijo era el Mesías, como lo podemos observar en el primer milagro realizado por Jesús (Juan 2:1-12); y lo acompañó desde el pesebre hasta la cruz (Juan 19:25-27). La historia de María recopila la valentía, la fe, la lealtad y la honra en una vida marcada por un propósito que nos sigue hasta el día de hoy. Amó a su hijo y, a pesar de las adversidades que vivió, no dejó de amarlo; con profundo dolor lo vio entregarse para cumplir la voluntad del Padre, y no desistió de su fe."
+  ],
+  "glosario": [],
+  "reflexion": [
+   "¿Qué promesa necesito recordar hoy?",
+   "¿Mi fe se mantiene con el pasar del tiempo?"
+  ],
+  "oracion": "Señor, te doy gracias porque tu fidelidad permanece firme en cada etapa de mi vida; te doy gracias porque puedo acercarme confiadamente a tu presencia con la certeza de que tus promesas se cumplen en el tiempo perfecto. Ayúdame a tener un corazón dispuesto a responder con fe a tu llamado, aun cuando no comprenda todo lo que implica ni vea con claridad el camino…",
+  "video": "",
+  "pdf": "devocional/dia-6.pdf"
+ },
+ {
+  "fecha": "2026-12-13",
+  "tema": "Fuerza y honor",
+  "titulo": "La mujer virtuosa",
+  "cita": "",
+  "ref": "Proverbios 31:10-31 RVR1960",
+  "resumen": [
+   "Hemos llegado al último día de este devocional, en el que hemos aprendido de mujeres que, aunque diferentes entre sí, compartían algo en común: haber entregado su corazón y sus oportunidades para cumplir la voluntad de Dios.",
+   "En este último estudio nos retaremos a que el vino nuevo desborde nuestras copas, para ser instrumentos agradables a Dios. Por ello, nos detendremos en el pasaje de la mujer virtuosa, pues todas podemos serlo. Sin embargo, debemos recordar que el autor describe a una mujer de otro tiempo y en otras circunstancias. Por eso, a lo largo de este estudio nos examinaremos a la luz de nuestra situación actual, ya seas madre, esposa, hija, novia, etc."
+  ],
+  "glosario": [],
+  "reflexion": [],
+  "oracion": "",
+  "bloques": [
+   {
+    "v": "10 Mujer virtuosa, ¿quién la hallará? Porque su estima sobrepasa largamente a la de las piedras preciosas. 11 El corazón de su marido está en ella confiado, Y no carecerá de ganancias. 12 Le da ella bien y no mal Todos los días de su vida.",
+    "c": [
+     "El autor comienza describiendo a una mujer cuya estima sobrepasa a la de las piedras preciosas. Las piedras preciosas son de alto valor, escasas, admirables. Su marido (padres) confía en ella; habla entonces de una mujer prudente en su actuar y que administra bien su economía. Es una mujer que da paz, no guarda rencor y no genera conflicto, y así fortalece su hogar (Proverbios 14:1)."
+    ],
+    "q": [
+     "¿Cuál es tu valor/estima como mujer?",
+     "¿Qué estoy haciendo con la confianza que depositan en mí?",
+     "¿Qué da mi carácter?"
+    ]
+   },
+   {
+    "v": "13 Busca lana y lino, Y con voluntad trabaja con sus manos. 14 Es como nave de mercader; Trae su pan de lejos. 15 Se levanta aun de noche Y da comida a su familia. Y ración a sus criadas.",
+    "c": [
+     "Bajo la misma línea de la economía, describe a una mujer trabajadora «como nave de mercader», es decir, una mujer en constante movimiento. «Y con voluntad» es una persona dispuesta y con iniciativa para buscar sus recursos."
+    ],
+    "q": [
+     "¿Qué tanto me estoy esforzando?"
+    ]
+   },
+   {
+    "v": "",
+    "c": [
+     "De igual forma, cuida a su familia en todo momento y es generosa con las personas a su servicio."
+    ],
+    "q": [
+     "¿Cómo está mi hogar/familia? ¿Hay suficiente ración para todos?"
+    ]
+   },
+   {
+    "v": "16 Considera la heredad, y la compra, Y planta viña del fruto de sus manos. 17 Ciñe de fuerza sus lomos, Y esfuerza sus brazos. 18 Ve que van bien sus negocios; Su lámpara no se apaga de noche.",
+    "c": [
+     "Continúa describiendo a una mujer de negocios, una mujer que se esfuerza en todo momento para generar y prosperar. Que no posterga sus planes, que sus planes tienen objetivos y que se esfuerza constantemente; es eficiente y proactiva."
+    ],
+    "q": [
+     "¿En qué invierto mi tiempo?",
+     "En lo que invierto mi tiempo, ¿me está llevando a donde quiero estar?",
+     "¿Estoy trabajando de modo que genere recursos?"
+    ]
+   },
+   {
+    "v": "19 Aplica su mano al huso, Y sus manos a la rueca. 20 Alarga su mano al pobre, Y extiende sus manos al menesteroso.",
+    "c": [
+     "No pasa desapercibida para ella la necesidad externa, y con sus recursos ayuda a quien lo necesita."
+    ],
+    "q": [
+     "¿Qué tan generosa estoy siendo?"
+    ]
+   },
+   {
+    "v": "21 No tiene temor de la nieve por su familia, Porque toda su familia está vestida de ropas dobles.",
+    "c": [
+     "Al ser una mujer esforzada, no tiene dudas ni temor ante las situaciones difíciles, porque sabrá cómo resolverlas. Pues es prudente y prevé siempre el bienestar de su familia."
+    ],
+    "q": [
+     "¿Cómo enfrentamos las situaciones difíciles?"
+    ]
+   },
+   {
+    "v": "22 Ella se hace tapices; De lino fino y púrpura es su vestido.",
+    "c": [
+     "Hay dos cosas que destaca de su vestimenta. Primero, el lino y los colores como los azules y púrpuras eran usados principalmente por la realeza, porque era difícil teñir las telas de esos colores, por lo que eran de un costo más alto. Por otro lado, el púrpura es un color que destaca en cualquiera de sus tonalidades, por lo que describe a una mujer que llama la atención."
+    ],
+    "q": [
+     "¿Qué estamos comunicando con lo que usamos?"
+    ]
+   },
+   {
+    "v": "23 Su marido es conocido en las puertas, Cuando se sienta con los ancianos de la tierra. 24 Hace telas, y vende, Y da cintas al mercader. 25 Fuerza y honor son su vestidura; Y se ríe de lo por venir.",
+    "c": [
+     "A lo largo de la historia, los hombres importantes de la ciudad se sentaban en las puertas de la ciudad para informarse, hacer negocios, planificar, etc. Su esposo puede confiar sus negocios, honor y provisión para ocuparse de otros asuntos. Nuestro actuar da testimonio y honra a nuestra familia, y esto llega a oídos importantes.",
+     "«Fuerza y honor son su vestidura» describe a una mujer fuerte y honorable siempre. Y al ser prevenida, no está estresada porque ya se ocupó."
+    ],
+    "q": [
+     "¿Cómo está nuestro testimonio?",
+     "¿Con quién te relacionas?"
+    ]
+   },
+   {
+    "v": "26 Abre su boca con sabiduría, Y la ley de clemencia está en su lengua. 27 Considera los caminos de su casa, Y no come el pan de balde.",
+    "c": [
+     "No solo es una mujer prudente: su boca está llena de consejo sabio, palabras de ánimo, palabras que edifican, sanan y llenan de amor. Y su lengua está llena de clemencia, oración y misericordia para otros."
+    ],
+    "q": [
+     "¿Qué sale de tu boca cuando hablas?",
+     "¿Clamas u oras por alguien más que no seas tú?"
+    ]
+   },
+   {
+    "v": "",
+    "c": [
+     "En el siguiente pasaje nos llama a estar siempre pendientes de nuestro hogar y a planificar con tiempo lo mejor para la familia, para que todo marche bien, pues nuestro primer ministerio es nuestro hogar. De igual forma, llama a no desperdiciar, ya sea el alimento, el tiempo, las acciones, etc. Y nos llama al orden."
+    ],
+    "q": [
+     "¿Cómo está nuestro hogar?",
+     "¿Qué área de nuestro hogar necesita atención?",
+     "¿Qué objetivos tenemos en nuestros planes?"
+    ]
+   },
+   {
+    "v": "28 Se levantan sus hijos y la llaman bienaventurada; Y su marido también la alaba: 29 Muchas mujeres hicieron el bien; Mas tú sobrepasas a todas.",
+    "c": [],
+    "q": []
+   },
+   {
+    "v": "30 Engañosa es la gracia, y vana la hermosura; La mujer que teme a Jehová, esa será alabada. 31 Dadle del fruto de sus manos, Y alábenla en las puertas sus hechos.",
+    "c": [
+     "De nada nos servirá agradar a todo el mundo y ser reconocidas por nuestra belleza si nuestro corazón no teme y alaba al Señor.",
+     "De nada le hubiera servido a Ester llegar a ser reina y tener todas las comodidades si con sus recursos no hubiera servido a Dios. De nada le hubiera servido a Débora ser reconocida por el pueblo de Israel, ni sus títulos, ni su valentía, si su corazón no hubiera servido a la voluntad de Dios. Pues de nada nos sirve ganar el mundo si perdemos a Dios en el camino.",
+     "Como observamos anteriormente, las personas importantes estaban en las puertas de la ciudad; el reconocimiento del esfuerzo siempre será visto."
+    ],
+    "q": [
+     "¿Tiene Dios el primer lugar en nuestras vidas?"
+    ]
+   }
+  ],
+  "video": "",
+  "pdf": "devocional/dia-7.pdf"
+ }
 ];
+var DEV_INTRO = {
+ "titulo": "¡Bienvenida!",
+ "parrafos": [
+  "Hay momentos en los que el corazón necesita detenerse, respirar y volver a la fuente. Este devocional fue preparado para acompañarte sea cual sea el momento que estés viviendo; este espacio fue preparado para ti.",
+  "Jesús dijo que el vino nuevo se echa en odres nuevos, porque lo nuevo que Dios quiere hacer en nosotras requiere corazones dispuestos, renovados y abiertos. Vino Nuevo nace con ese anhelo: que durante estos siete días Dios derrame algo fresco en tu vida, que te fortalezca, te consuele y te recuerde cuánto vales para Él."
+ ],
+ "que_es_titulo": "Antes de comenzar: ¿qué es un devocional?",
+ "que_es": [
+  "Si nunca has hecho uno, ¡no te preocupes! Es mucho más sencillo de lo que imaginas.",
+  "Un devocional es un tiempo diario que apartas para estar a solas con Dios. Es una pausa dentro de tu día para leer la Palabra, reflexionar en lo que significa, orar y permitir que Dios hable a tu corazón. No necesitas ser experta, ni conocer versículos de memoria, ni palabras elegantes para orar. Solo necesitas un corazón dispuesto."
+ ],
+ "cada_dia_titulo": "Cada día encontrarás",
+ "cada_dia": [
+  "Una mujer de la Biblia, su historia y cómo podemos aprender de su vida.",
+  "Lectura bíblica, para conocerlas mejor.",
+  "Una oración guía para conversar con Dios, que puedes hacer tuya o cambiar con tus propias palabras."
+ ],
+ "sugerencias_titulo": "Algunas sugerencias para comenzar",
+ "sugerencias": [
+  "Elige un momento del día en el que puedas estar tranquila.",
+  "Busca un lugar donde te sientas cómoda y sin muchas distracciones.",
+  "Ten a la mano una Biblia, una libreta y un lápiz para anotar lo que Dios quiere hablar a tu vida.",
+  "Un corazón dispuesto: no te exijas perfección; nuestro Padre no lleva cuentas de tus fallas, sino que celebra tu deseo de buscarlo."
+ ],
+ "cierre": "Dios no hace acepción de personas: Su amor no depende de cuántos años tengas, de lo que hayas vivido ni de cuánto sepas de la Biblia. Él te llama, te conoce por nombre y desea vino nuevo en tu vida.",
+ "bendicion": "¡Que Dios te bendiga más!"
+};
+var DEV_DESPEDIDA = {
+ "titulo": "Despedida",
+ "parrafos": [
+  "Hemos llegado al final de estos siete días en los que hemos conocido a mujeres que amaron a Dios en tiempos y circunstancias distintas. Cada una tuvo su propio desierto y su milagro, su propio temor y su acto de fe. Pero todas compartían lo mismo: un corazón dispuesto. Y esa disposición es justamente lo que Dios busca en ti.",
+  "Quizá durante estos días Dios te consoló, te corrigió con ternura, te animó a seguir esperando o te recordó que eres vista y amada. Quizá algo cambió en ti de manera evidente o quizá la semilla fue sembrada. Ambas cosas son obra suya.",
+  "Antes de cerrar este devocional, te invito a hacer un recordatorio:"
+ ],
+ "q": [
+  "¿Qué mujer te llamó más la atención y por qué?",
+  "¿Qué te mostró Dios sobre ti durante estos siete días?",
+  "¿Qué paso concreto quieres dar de ahora en adelante?"
+ ],
+ "sigue_titulo": "Esto no termina aquí",
+ "sigue": "Terminar este devocional no significa terminar tu tiempo con Dios. Si estos días te hicieron bien, no los dejes atrás; sigue apartando tiempo para leer, orar y escuchar. La Palabra está llena de personas y sus historias esperando por ti, y Dios sigue teniendo mucho que decirte. Recuerda que no caminas sola: comparte lo que aprendiste con una amiga, hermana, tu madre o tu hija, y anímalas a vivir esta experiencia.",
+ "cierre": "Lo que Dios derrama en ti está hecho para desbordar hacia otras."
+};
+var DEV_COMPLETO_PDF = 'devocional/devocional-completo.pdf';
 
 (function(){
   var TZ='America/Tegucigalpa',
@@ -564,6 +882,61 @@ var DEVOCIONAL = [
     });
   }
 
+  // Texto guardado en este dispositivo (respuestas y notas)
+  function guardado(k,v){
+    try{ if(v===undefined) return localStorage.getItem('vn26-'+k)||''; localStorage.setItem('vn26-'+k,v); }catch(_){ return ''; }
+  }
+  function resp(clave,filas,ph){
+    var t=document.createElement('textarea'); t.className='dev-resp'; t.rows=filas||2; t.placeholder=ph||'Escribe aquí…';
+    t.setAttribute('aria-label',ph||'Tu respuesta'); t.value=guardado(clave);
+    t.addEventListener('input',function(){guardado(clave,t.value);}); return t;
+  }
+  function pregs(dia,lista,base){
+    var f=document.createDocumentFragment();
+    lista.forEach(function(q,j){f.appendChild(el('p','dev-preg',q)); f.appendChild(resp('d'+dia+'-'+base+j,2,'Tu respuesta'));});
+    return f;
+  }
+  function paras(box,arr){arr.forEach(function(t){box.appendChild(el('p','dev-texto',t));});}
+  function pintarIntro(){
+    var d=document.getElementById('dev-intro'),I=DEV_INTRO; if(!d||!I||d.children.length) return;
+    d.appendChild(el('summary',null,I.titulo+' Antes de comenzar'));
+    var c=el('div','cuerpo'); paras(c,I.parrafos);
+    c.appendChild(el('h4','dev-h4',I.que_es_titulo)); paras(c,I.que_es);
+    [['cada_dia_titulo','cada_dia'],['sugerencias_titulo','sugerencias']].forEach(function(k){
+      c.appendChild(el('h4','dev-h4',I[k[0]])); var ul=el('ul'); I[k[1]].forEach(function(t){ul.appendChild(el('li',null,t));}); c.appendChild(ul);
+    });
+    var cd=el('div','dev-card ora'); cd.appendChild(el('p',null,I.cierre)); cd.appendChild(el('p',null,I.bendicion)); cd.lastChild.style.cssText='font-weight:700;font-style:normal;margin:0'; c.appendChild(cd);
+    d.appendChild(c);
+  }
+  function contenido(d,n){
+    if(d.resumen&&d.resumen.length){panel.appendChild(el('h4','dev-h4','Resumen')); paras(panel,d.resumen);}
+    if(d.glosario&&d.glosario.length){
+      var g=el('div','dev-card'),dl=el('dl');
+      d.glosario.forEach(function(p){dl.appendChild(el('dt',null,p[0]));dl.appendChild(el('dd',null,p[1]));});
+      g.appendChild(dl); panel.appendChild(g);
+    }
+    if(d.bloques){
+      d.bloques.forEach(function(b,j){
+        if(b.v) panel.appendChild(el('div','dev-vers',b.v));
+        paras(panel,b.c||[]);
+        if(b.q&&b.q.length) panel.appendChild(pregs(n,b.q,'b'+j+'-'));
+      });
+    }else{
+      panel.appendChild(el('h4','dev-h4','Reflexión')); panel.appendChild(pregs(n,d.reflexion||[],'r'));
+      panel.appendChild(el('h4','dev-h4','Oración')); panel.appendChild(el('div','dev-card ora',d.oracion));
+      panel.appendChild(el('h4','dev-h4','Mis notas'));
+      panel.appendChild(resp('d'+n+'-notas',4,'Escribe lo que Dios te habló hoy'));
+      panel.appendChild(el('p','dev-nota-info','Tus notas se guardan solo en este dispositivo.'));
+    }
+  }
+  function despedida(){
+    var D=DEV_DESPEDIDA; if(!D) return;
+    panel.appendChild(el('h4','dev-h4',D.titulo)); paras(panel,D.parrafos);
+    panel.appendChild(pregs(8,D.q,'f'));
+    panel.appendChild(el('h4','dev-h4',D.sigue_titulo)); panel.appendChild(el('p','dev-texto',D.sigue));
+    panel.appendChild(el('p','dev-cierre',D.cierre));
+  }
+
   function pintarPanel(){
     var d=DEVOCIONAL[sel]; panel.innerHTML='';
     panel.setAttribute('aria-labelledby','dev-tab-'+sel);
@@ -576,8 +949,10 @@ var DEVOCIONAL = [
       bq.appendChild(p); panel.appendChild(bq); return;
     }
     panel.appendChild(el('p','dev-dia','Día '+(sel+1)+' · '+largo(d.fecha)));
+    if(d.tema) panel.appendChild(el('span','dev-tema',d.tema));
     panel.appendChild(el('h3',null,d.titulo));
-    if(d.cita) panel.appendChild(el('p','dev-cita',d.cita));
+    if(d.cita){var ci=el('p','dev-cita',d.cita); ci.appendChild(el('span','dev-ref',d.ref)); panel.appendChild(ci);}
+    else if(d.ref) panel.appendChild(el('p','dev-cita',d.ref));
     var u=urlVideo(d.video),box=el('div','dev-video'+(u?'':' sin'));
     if(u){
       var f=document.createElement('iframe'); f.src=u; f.title='Video del día '+(sel+1)+': '+d.titulo;
@@ -586,10 +961,13 @@ var DEVOCIONAL = [
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin'); box.appendChild(f);
     }else box.appendChild(el('p',null,'🎬 El video de este día se publicará pronto.'));
     panel.appendChild(box);
-    panel.appendChild(el('p','dev-texto',d.texto));
+    contenido(d,sel+1);
+    if(sel===DEVOCIONAL.length-1) despedida();
     if(d.pdf){
       var ac=el('div','dev-acciones'),a=el('a','btn lila small','⬇ Descargar PDF del día');
-      a.href=d.pdf; a.setAttribute('download',''); ac.appendChild(a); panel.appendChild(ac);
+      a.href=d.pdf; a.setAttribute('download',''); ac.appendChild(a);
+      if(sel===DEVOCIONAL.length-1&&DEV_COMPLETO_PDF){var a2=el('a','btn small','⬇ Devocional completo (PDF)');a2.href=DEV_COMPLETO_PDF;a2.setAttribute('download','');ac.appendChild(a2);}
+      panel.appendChild(ac);
     }
     var nav=el('div','dev-nav');
     if(sel>0){var pb=el('button','btn outline small','← Día '+sel);pb.type='button';pb.onclick=function(){elegir(sel-1,true);};nav.appendChild(pb);}else nav.appendChild(el('span'));
@@ -597,7 +975,7 @@ var DEVOCIONAL = [
     panel.appendChild(nav);
   }
 
-  function pintar(){pintarTabs();pintarPanel();firma=DEVOCIONAL.map(function(_,i){return libre(i)?1:0;}).join('');}
+  function pintar(){pintarIntro();pintarTabs();pintarPanel();firma=DEVOCIONAL.map(function(_,i){return libre(i)?1:0;}).join('');}
   function elegir(i,enfocar){
     sel=i; pintar();
     if(enfocar){tabs.scrollIntoView({block:'start',behavior:'smooth'});}
