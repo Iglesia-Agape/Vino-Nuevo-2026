@@ -20,5 +20,6 @@ window.MEDIA = {
   videos: [
     // { nombre: 'Video de bienvenida', src: 'media/videos/bienvenida.mp4' },
     // { nombre: 'Video en YouTube', src: 'https://youtu.be/XXXXXXXXXXX' },
-  ]
+    { src: 'media/videos/TELE.mp4'},
+  ],
 };
