@@ -6,8 +6,16 @@
 // Fotos verticales (1080x1920) se ven mejor. Videos en formato MP4 (H.264).
 window.MEDIA = {
   fotos: [
-    // { src: 'media/fotos/foto1.jpg', frase: 'Dios hace nuevas todas las cosas' },
-    // { src: 'media/fotos/foto2.jpg' },
+    // Para poner una frase fija en una foto: { src: '...', frase: 'Texto' },
+    { src: 'media/fotos/1_1_11zon.webp' },
+    { src: 'media/fotos/2_2_11zon.webp' },
+    { src: 'media/fotos/3_3_11zon.webp' },
+    { src: 'media/fotos/4_4_11zon.webp' },
+    { src: 'media/fotos/5_5_11zon.webp' },
+    { src: 'media/fotos/6_6_11zon.webp' },
+    { src: 'media/fotos/7_7_11zon.webp' },
+    { src: 'media/fotos/8_8_11zon.webp' },
+    { src: 'media/fotos/9_9_11zon.webp' },
   ],
   videos: [
     // { nombre: 'Video de bienvenida', src: 'media/videos/bienvenida.mp4' },
