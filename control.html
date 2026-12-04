@@ -206,6 +206,12 @@ textarea{min-height:140px;resize:vertical}
       <input id="v-url" placeholder="https://youtu.be/...">
       <label for="v-vol">Volumen: <span id="v-vol-n">100</span>%</label>
       <input type="range" id="v-vol" min="0" max="100" value="100">
+      <label for="v-fin">Cuando termine el video</label>
+      <select id="v-fin">
+        <option value="repetir">Repetirlo desde el inicio</option>
+        <option value="auto">Volver a las escenas automáticas</option>
+        <option value="quedar">Quedarse en el último cuadro</option>
+      </select>
       <div class="row" style="margin-top:.8rem">
         <button class="btn" id="v-play">▶ Reproducir en pantalla</button>
         <button class="btn borde" id="v-pause">⏸ Pausar</button>
@@ -297,7 +303,7 @@ function pinta(inicial){
   $('c-negro').checked=E.fondoOculto==='negro';
   $('b-auto').setAttribute('aria-pressed',E.modo!=='fijo');
   $('b-fijo').setAttribute('aria-pressed',E.modo==='fijo');
-  setVal($('i-segs'),E.segs);setVal($('i-segsfoto'),E.segsFoto);setVal($('s-anim'),E.anim);setVal($('s-ajuste'),E.ajuste||'cubrir');$('c-alea').checked=!!E.aleatorio;
+  setVal($('i-segs'),E.segs);setVal($('i-segsfoto'),E.segsFoto);setVal($('s-anim'),E.anim);setVal($('v-fin'),E.finVideo||'repetir');setVal($('s-ajuste'),E.ajuste||'cubrir');$('c-alea').checked=!!E.aleatorio;
   if(inicial||!enfoque($('m-menu')))setVal($('m-menu'),E.menu);
   setVal($('m-titulo'),E.menuTitulo);setVal($('f-frases'),E.frases);setVal($('g-msg'),E.mensaje);
   if(E.timer)setVal($('t-titulo'),E.timer.titulo);
@@ -387,6 +393,7 @@ $('b-fijo').onclick=function(){guarda({modo:'fijo',escena:E.escena||'afiche'});}
 function num(el,min,max,def){var n=parseInt(el.value,10);if(isNaN(n))n=def;return Math.min(max,Math.max(min,n));}
 $('i-segs').oninput=function(){guardaTarde('segs',{segs:num(this,4,300,15)});};
 $('i-segsfoto').oninput=function(){guardaTarde('sf',{segsFoto:num(this,3,60,6)});};
+$('v-fin').onchange=function(){guarda({finVideo:this.value});};
 $('s-ajuste').onchange=function(){guarda({ajuste:this.value});};
 $('c-alea').onchange=function(){guarda({aleatorio:this.checked});};
 function nav(tipo){
