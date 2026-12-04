@@ -63,6 +63,8 @@ h2.t{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;font
 /* video */
 #e-video{padding:0;background:#000}
 #e-video video,#yt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border:0}
+#yt:empty{display:none}
+#e-video iframe{border:0}
 /* mensaje */
 #msg-t{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;font-size:132px;line-height:1.08;position:relative;overflow-wrap:anywhere}
 /* oculto */
@@ -2593,6 +2595,7 @@ function ordenVideo(v){
   var id=ytId_(v.src);
   if(id){
     vid.pause();vid.style.display='none';
+    $('e-video').querySelectorAll('iframe').forEach(function(f){f.style.display='';});
     conYT(function(){
       var go=function(){
         try{
@@ -2610,6 +2613,7 @@ function ordenVideo(v){
     });
   }else{
     vid.style.display='';
+    $('e-video').querySelectorAll('iframe').forEach(function(f){f.style.display='none';});
     if(yt&&yt.pauseVideo)try{yt.pauseVideo();}catch(e){}
     if(vid.getAttribute('data-src')!==v.src){vid.setAttribute('data-src',v.src);vid.src=v.src;}
     if(PREV)vid.muted=true;
@@ -2619,6 +2623,8 @@ function ordenVideo(v){
     else{vid.play().catch(function(){$('estado').textContent='Toca la pantalla una vez para permitir el sonido';});}
   }
 }
+$('vid').addEventListener('error',function(){$('estado').style.color='#fff';$('estado').style.background='rgba(155,28,59,.9)';$('estado').textContent='No se pudo cargar el video. Revisa el nombre del archivo y que sea MP4 (H.264).';});
+$('vid').addEventListener('playing',function(){$('estado').textContent='';$('estado').style.background='';});
 document.addEventListener('click',function(){$('estado').textContent='';var v=$('vid');if(E.video&&E.video.cmd==='play'&&v.paused&&v.src)v.play().catch(function(){});});
 
 /* ---------- Mensaje ---------- */
