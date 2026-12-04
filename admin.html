@@ -57,6 +57,18 @@ header .btn{background:transparent;border-color:var(--crema);color:var(--crema)}
 
   <div id="panel" hidden>
     <p class="error" id="panel-error" role="alert"></p>
+    <div class="item" style="margin-top:0">
+      <h2 style="margin-top:0">Recepción de testimonios</h2>
+      <p id="rec-estado" style="margin:.2rem 0 .8rem;font-weight:600"></p>
+      <label style="display:block;margin:.3rem 0"><input type="radio" name="rec-modo" value="auto"> Automático: se abre el día del evento (5 de diciembre)</label>
+      <label style="display:block;margin:.3rem 0"><input type="radio" name="rec-modo" value="abierto"> Abierto ya (aunque no haya empezado el evento)</label>
+      <label style="display:block;margin:.3rem 0"><input type="radio" name="rec-modo" value="cerrado"> Cerrado (no se reciben más; se siguen mostrando los publicados)</label>
+      <div style="margin:.9rem 0 .3rem"><label for="rec-fecha" style="font-weight:600">Cerrar automáticamente después de (opcional)</label><br>
+        <input type="date" id="rec-fecha" style="font:inherit;padding:.4rem .6rem;border:2px solid rgba(67,29,97,.25);border-radius:10px">
+        <button class="btn borde" id="rec-quitar" type="button" style="margin-left:.4rem">Quitar fecha</button></div>
+      <p style="font-size:.88rem;opacity:.75;margin:.2rem 0 .8rem">Si no pones fecha, el espacio queda abierto hasta que lo cierres tú. El último día elegido sigue abierto hasta las 11:59 p. m. (hora de Honduras).</p>
+      <button class="btn" id="rec-guardar" type="button">Guardar</button> <span id="rec-ok" style="margin-left:.6rem;font-size:.9rem"></span>
+    </div>
     <h2>Pendientes de aprobación <span class="badge" id="n-pend">0</span></h2>
     <div id="pendientes"></div>
     <h2>Publicados <span class="badge" id="n-pub">0</span></h2>
@@ -77,7 +89,7 @@ window.addEventListener('load',function(){
     $('entrar').disabled=true; return;
   }
   firebase.initializeApp(cfg);
-  var auth=firebase.auth(), col=firebase.firestore().collection('testimonios');
+  var auth=firebase.auth(), db=firebase.firestore(), col=db.collection('testimonios'), recDoc=db.collection('pantalla').doc('testimonios');
 
   $('entrar').onclick=function(){
     $('login-error').textContent='';
@@ -89,8 +101,27 @@ window.addEventListener('load',function(){
 
   auth.onAuthStateChanged(function(u){
     $('login').hidden=!!u; $('panel').hidden=!u; $('sesion').hidden=!u;
-    if(u){$('correo').textContent=u.email;cargar();}
+    if(u){$('correo').textContent=u.email;cargar();cargarRec();}
   });
+
+  var rec={modo:'auto',cierre:''};
+  function fechaLarga(s){return new Date(s+'T12:00:00-06:00').toLocaleDateString('es-HN',{day:'numeric',month:'long',year:'numeric'});}
+  function pintaRec(){
+    var r=document.getElementsByName('rec-modo');for(var i=0;i<r.length;i++)r[i].checked=(r[i].value===(rec.modo||'auto'));
+    $('rec-fecha').value=rec.cierre||'';
+    var t=rec.modo==='cerrado'?'Estado: CERRADO.':rec.modo==='abierto'?'Estado: ABIERTO.':'Estado: automático (se abre el 5 de diciembre).';
+    if(rec.cierre&&rec.modo!=='cerrado')t+=' Se cierra después del '+fechaLarga(rec.cierre)+'.';
+    $('rec-estado').textContent=t;
+  }
+  function cargarRec(){recDoc.get().then(function(d){if(d.exists){rec.modo=d.data().modo||'auto';rec.cierre=d.data().cierre||'';}pintaRec();}).catch(function(){pintaRec();});}
+  $('rec-quitar').onclick=function(){$('rec-fecha').value='';};
+  $('rec-guardar').onclick=function(){
+    var m='auto',r=document.getElementsByName('rec-modo');for(var i=0;i<r.length;i++)if(r[i].checked)m=r[i].value;
+    var f=$('rec-fecha').value||'';
+    var o={modo:m,cierre:f,cierreTs:f?new Date(f+'T23:59:59.999-06:00'):null};
+    $('rec-ok').textContent='Guardando…';
+    recDoc.set(o,{merge:true}).then(function(){rec.modo=m;rec.cierre=f;pintaRec();$('rec-ok').textContent='Guardado ✓';setTimeout(function(){$('rec-ok').textContent='';},2000);}).catch(fallo);
+  };
 
   function fmt(d){return d?d.toLocaleString('es-HN',{dateStyle:'medium',timeStyle:'short'}):'';}
   function boton(txt,cls,fn){var b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.onclick=fn;return b;}

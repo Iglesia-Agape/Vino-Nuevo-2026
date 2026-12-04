@@ -437,9 +437,10 @@ footer .small{font-size:.85rem;opacity:.75}
         <p>Escribe una palabra, frase o aprendizaje que te llevas de esta conferencia.</p>
       </div>
 
-      <p class="aviso solo-antes">💬 Este espacio se abrirá después de la conferencia, el 5 de diciembre.</p>
+      <p class="aviso" id="t-espera">💬 Este espacio se abrirá después de la conferencia, el 5 de diciembre.</p>
+      <p class="aviso" id="t-cerrado" hidden>💬 Este espacio ya cerró. ¡Gracias a todas las que compartieron lo que Dios hizo en su vida!</p>
 
-      <div class="solo-despues">
+      <div id="t-bloque" hidden>
         <p class="aviso" id="t-sin-config" hidden>💬 Muy pronto podrás compartir tu testimonio aquí.</p>
 
         <form class="t-form" id="t-form" novalidate>
@@ -506,12 +507,15 @@ var NOTAS_DESDE = new Date('2026-12-06T00:00:00-06:00');
 
 // Estado: antes / después del evento. Para probar: añade ?vista=despues o ?vista=antes a la dirección.
 (function(){
-  var forzado = new URLSearchParams(location.search).get('vista');
-  var despues = forzado === 'despues' || (forzado !== 'antes' && Date.now() >= EVENTO.getTime());
+  var qs = new URLSearchParams(location.search), forzado = qs.get('vista'), sim = qs.get('fecha');
+  // Para probar una fecha: ?fecha=2026-12-13 (la hora simulada es las 8:00 a. m. de Honduras)
+  var AHORA = (sim && /^\d{4}-\d{2}-\d{2}$/.test(sim)) ? new Date(sim+'T08:00:00-06:00').getTime() : Date.now();
+  window.VN_AHORA = AHORA;
+  var despues = forzado === 'despues' || (forzado !== 'antes' && AHORA >= EVENTO.getTime());
   document.documentElement.setAttribute('data-estado', despues ? 'despues' : 'antes');
 
   // Las notas se activan en su propia fecha (NOTAS_DESDE), distinta a la del evento
-  var notasListas = forzado === 'despues' || (forzado !== 'antes' && Date.now() >= NOTAS_DESDE.getTime());
+  var notasListas = forzado === 'despues' || (forzado !== 'antes' && AHORA >= NOTAS_DESDE.getTime());
   document.documentElement.setAttribute('data-notas', notasListas ? 'listo' : 'antes');
   if(!notasListas){
     document.querySelectorAll('#notas a.dl').forEach(function(a){
@@ -1066,10 +1070,33 @@ window.addEventListener('load',function(){
   area.addEventListener('input',function(){cuenta.textContent=area.value.length+' / 300';});
 
   var listo=!!(cfg && cfg.apiKey && cfg.projectId && String(cfg.apiKey).indexOf('PEGA')!==0 && window.firebase && firebase.firestore);
-  if(!listo){ form.hidden=true; sinConfig.hidden=false; return; }
+
+  // Estado del espacio: 'espera' (antes del evento), 'abierto' o 'cerrado'.
+  // Lo define el equipo en admin.html (documento pantalla/testimonios); sin definir, se abre el día del evento y no se cierra.
+  var espera=document.getElementById('t-espera'), cerrado=document.getElementById('t-cerrado'), bloque=document.getElementById('t-bloque');
+  var vistaQ=new URLSearchParams(location.search).get('vista');
+  function estadoTest(c){
+    var ahora=window.VN_AHORA||Date.now(), modo=(c&&c.modo)||'auto', e;
+    if(modo==='cerrado') e='cerrado';
+    else if(modo==='abierto') e='abierto';
+    else e=(vistaQ==='despues'||(vistaQ!=='antes'&&ahora>=EVENTO.getTime()))?'abierto':'espera';
+    if(e==='abierto' && c && c.cierre && ahora>new Date(c.cierre+'T23:59:59.999-06:00').getTime()) e='cerrado';
+    return e;
+  }
+  function aplicarEstado(c){
+    var e=estadoTest(c);
+    espera.hidden=e!=='espera'; cerrado.hidden=e!=='cerrado'; bloque.hidden=e==='espera';
+    form.hidden=(e!=='abierto')||!listo;
+    sinConfig.hidden=listo||e==='espera';
+  }
+  aplicarEstado(null);
+  if(!listo) return;
 
   firebase.initializeApp(cfg);
   var col=firebase.firestore().collection('testimonios');
+  firebase.firestore().collection('pantalla').doc('testimonios').get().then(function(d){
+    aplicarEstado(d.exists?d.data():null);
+  }).catch(function(){});
 
   function decir(t,error){msg.textContent=t;msg.className='t-msg'+(error?' error':'');}
 
