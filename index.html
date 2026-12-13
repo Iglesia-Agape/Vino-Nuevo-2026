@@ -173,6 +173,9 @@ section{padding:5rem 0;position:relative;overflow:hidden;scroll-margin-top:60px}
 .note{display:flex;gap:1.2rem;align-items:center;background:var(--crema);border:1px solid rgba(67,29,97,.12);border-radius:var(--radius);padding:1.1rem 1.4rem}
 .note .num{font-family:'Playfair Display',serif;font-style:italic;font-size:2.2rem;font-weight:800;color:var(--magenta);min-width:2.4rem;text-align:center}
 .note .info{flex:1}
+.note .acts{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.btn.yt{background:transparent;color:var(--morado)}
+.btn.yt:hover{background:var(--morado);color:#fff}
 .note h3{font-size:1.2rem}
 .note .who{font-size:.93rem;color:var(--morado-2)}
 .notes-all{text-align:center;margin-top:2rem}
@@ -240,7 +243,7 @@ footer .small{font-size:.85rem;opacity:.75}
   body{font-size:16px}
   .nav ul{gap:.9rem}.nav a.link{font-size:.82rem}
   .brand{font-size:1.05rem}
-  .note{flex-wrap:wrap}.note .btn{width:100%}
+  .note{flex-wrap:wrap}.note .acts{width:100%}.note .btn{flex:1 1 auto}
   section{padding:3.8rem 0}
 }
 @media(max-width:600px){
@@ -386,27 +389,42 @@ footer .small{font-size:.85rem;opacity:.75}
         <article class="note">
           <div class="num">1</div>
           <div class="info"><h3>Metanoia</h3><div class="who">Ps. Gabriela de Medina</div></div>
+          <div class="acts">
+            <a class="btn small yt" href="https://youtu.be/e6XMzvy5AaQ" target="_blank" rel="noopener noreferrer">▶ Ver prédica<span class="sr"> (se abre en una pestaña nueva)</span></a>
           <a class="btn small dl" href="notas/mensaje-1.pdf" download="Nota - Metanoia (Ps. Gabriela de Medina).pdf">⬇ PDF</a>
+          </div>
         </article>
         <article class="note">
           <div class="num">2</div>
           <div class="info"><h3>Vino Nuevo</h3><div class="who">Ps. Xiomara de Irías</div></div>
+          <div class="acts">
+            <a class="btn small yt" href="https://youtu.be/f774X9OjViI" target="_blank" rel="noopener noreferrer">▶ Ver prédica<span class="sr"> (se abre en una pestaña nueva)</span></a>
           <a class="btn small dl" href="notas/mensaje-2.pdf" download="Nota - Vino Nuevo (Ps. Xiomara de Irías).pdf">⬇ PDF</a>
+          </div>
         </article>
         <article class="note">
           <div class="num">3</div>
           <div class="info"><h3>Finanzas</h3><div class="who">Ps. Alicia de Zúniga</div></div>
+          <div class="acts">
+            <!-- Para agregar la prédica en YouTube: copia el enlace aquí, igual que en las notas 1 y 2 -->
           <a class="btn small dl" href="notas/mensaje-3.pdf" download="Nota - Finanzas (Ps. Alicia de Zúniga).pdf">⬇ PDF</a>
+          </div>
         </article>
         <article class="note">
           <div class="num">4</div>
           <div class="info"><h3>Renovación de la mente</h3><div class="who">Ps. Fany Castro</div></div>
+          <div class="acts">
+            <!-- Para agregar la prédica en YouTube: copia el enlace aquí, igual que en las notas 1 y 2 -->
           <a class="btn small dl" href="notas/mensaje-4.pdf" download="Nota - Renovación de la mente (Ps. Fany Castro).pdf">⬇ PDF</a>
+          </div>
         </article>
         <article class="note">
           <div class="num">5</div>
           <div class="info"><h3>Resiliencia</h3><div class="who">Ps. Gladis de Medina</div></div>
+          <div class="acts">
+            <!-- Para agregar la prédica en YouTube: copia el enlace aquí, igual que en las notas 1 y 2 -->
           <a class="btn small dl" href="notas/mensaje-5.pdf" download="Nota - Resiliencia (Ps. Gladis de Medina).pdf">⬇ PDF</a>
+          </div>
         </article>
       </div>
       <p id="sin-resultados" hidden style="text-align:center;color:var(--morado-2)">No encontramos mensajes con esa búsqueda.</p>
