@@ -35,6 +35,8 @@ header .btn{background:transparent;border-color:var(--crema);color:var(--crema)}
 .item p{margin:0 0 .8rem;white-space:pre-line;overflow-wrap:anywhere}
 .item .pie{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .item small{margin-right:auto;opacity:.75}
+.item textarea.edit{width:100%;font:inherit;color:inherit;background:var(--crema,#fff3e8);border:2px solid var(--lila,#f0b9fc);border-radius:14px;padding:.7rem .9rem;margin-bottom:.8rem;resize:vertical}
+.item textarea.edit:focus{outline:3px solid var(--magenta,#a13fc2);outline-offset:1px}
 .error{color:#9b1c3b;font-weight:600}
 .vacio{opacity:.7}
 [hidden]{display:none!important}
@@ -132,10 +134,27 @@ window.addEventListener('load',function(){
     pie.appendChild(s);
     if(!pub) pie.appendChild(boton('✓ Aprobar','',function(){cambiar(it.id,true);}));
     else pie.appendChild(boton('Quitar de la página','borde',function(){cambiar(it.id,false);}));
+    pie.appendChild(boton('✎ Editar','borde',function(){editar(d,p,pie,it);}));
     pie.appendChild(boton('Eliminar','peligro',function(){
       if(confirm('¿Eliminar este testimonio definitivamente?')) col.doc(it.id).delete().then(cargar).catch(fallo);
     }));
     d.appendChild(p); d.appendChild(pie); return d;
+  }
+  // Editar el texto (para corregir ortografía) sin cambiar si está pendiente o publicado
+  function editar(d,p,pie,it){
+    var ta=document.createElement('textarea'),cnt=document.createElement('small'),bar=document.createElement('div');
+    ta.value=it.texto; ta.maxLength=300; ta.rows=5; ta.className='edit'; ta.setAttribute('aria-label','Texto del testimonio');
+    cnt.className='cont'; bar.className='pie';
+    var act=function(){cnt.textContent=ta.value.length+' / 300';}; ta.oninput=act; act();
+    bar.appendChild(cnt);
+    bar.appendChild(boton('Guardar cambios','',function(){
+      var t=ta.value.trim();
+      if(t.length<2){$('panel-error').textContent='El testimonio debe tener al menos 2 caracteres.';return;}
+      if(t===it.texto){cargar();return;}
+      col.doc(it.id).update({texto:t}).then(cargar).catch(fallo);
+    }));
+    bar.appendChild(boton('Cancelar','borde',cargar));
+    d.replaceChild(ta,p); d.replaceChild(bar,pie); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length);
   }
   function fallo(e){
     $('panel-error').textContent=(e && e.code==='permission-denied')
